@@ -54,6 +54,8 @@ export async function runAutomations(now = new Date()) {
     return t >= toMinutes(mail.sendFrom) && t < toMinutes(mail.sendUntil);
   };
   for (const b of upcoming) {
+    // Venue déjà confirmée par la cliente : ni rappel ni relance (inutile, et source de confusion)
+    if (b.clientConfirmedAt) continue;
     let sent = b.emails[0];
     if (!sent) {
       const at = reminderAt(b.startsAt, b.confirmedAt ?? b.createdAt, mail);

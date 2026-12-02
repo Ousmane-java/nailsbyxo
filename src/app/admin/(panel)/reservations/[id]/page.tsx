@@ -196,8 +196,15 @@ export default async function BookingDetail({ params, searchParams }: PageProps<
             </form>
           )}
 
-          {/* 2. Rappel */}
-          {b.status === "CONFIRMED" ? (
+          {/* 2. Rappel : validé d'office si la cliente a déjà confirmé sa venue (plus besoin de rappel) */}
+          {b.clientConfirmedAt ? (
+            <StepFace
+              n={2}
+              title="Rappel"
+              state="done"
+              sub={reminder ? `Envoyé le ${fmtDateTime(reminder.createdAt)}` : `Plus nécessaire : venue confirmée par la cliente le ${fmtDateTime(b.clientConfirmedAt)}`}
+            />
+          ) : b.status === "CONFIRMED" ? (
             <form action={act} className="h-full">
               <input type="hidden" name="action" value="sendReminder" />
               <Confirm className="block h-full w-full" message="Envoyer maintenant le rappel avec le bouton « Je confirme ma venue » ?">

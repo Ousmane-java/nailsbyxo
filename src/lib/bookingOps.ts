@@ -106,10 +106,11 @@ export async function sendThanks(bookingId: string, force = false) {
   return sendEmail({ kind: "THANKS", to: b.client.email, ...T.thanks(b.client, site.googleReviewUrl), clientId: b.clientId, bookingId, dedupeKey: force ? undefined : `thanks:${bookingId}` });
 }
 
-/** Rappel avec le bouton « Je confirme ma venue » (automatique 24h avant, ou envoyé à la main). */
+/** Rappel avec le bouton « Je confirme ma venue » (automatique, ou envoyé à la main). Jamais après une venue confirmée. */
 export async function sendReminder(bookingId: string) {
   const b = await db.booking.findUnique({ where: { id: bookingId }, include: withRel });
-  if (!b || b.status !== "CONFIRMED") return null;
+  // Pas de rappel si la cliente a déjà confirmé sa venue (automatique comme manuel)
+  if (!b || b.status !== "CONFIRMED" || b.clientConfirmedAt) return null;
   const site = await getSetting("site");
   const first = !(await db.emailLog.findUnique({ where: { dedupeKey: `reminder:${bookingId}` } }));
   return sendEmail({ kind: "REMINDER", to: b.client.email, ...T.reminder(b.client, b, site.privateAddress || site.areaLabel), clientId: b.clientId, bookingId, dedupeKey: first ? `reminder:${bookingId}` : undefined });
