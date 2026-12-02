@@ -14,7 +14,7 @@ export default async function AnnoncesPage({ searchParams }: { searchParams: Pro
       />
       {code && (
         <p className="mb-6 rounded-2xl bg-cream px-5 py-3 text-sm text-bordeaux">
-          ✓ L&apos;annonce du code <strong>{code}</strong> est en ligne (la première ci-dessous). Son bouton applique le code tout seul. Tu peux changer le texte, les couleurs ou passer en pop-up, puis « Enregistrer et publier ».
+          ✓ L&apos;annonce du code <strong>{code}</strong> est en ligne (la première ci-dessous). Le code est écrit dans l&apos;annonce : la cliente le saisit au moment de payer. Tu peux changer le texte, les couleurs ou passer en pop-up, puis « Enregistrer et publier ».
         </p>
       )}
       <AnnouncementsEditor initial={items} />

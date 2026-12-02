@@ -12,6 +12,7 @@ import { markPaid } from "@/lib/bookingOps";
 import { getLang } from "@/lib/i18n-server";
 import { lp, tr } from "@/lib/i18n";
 import { paymentUrl } from "@/lib/stripe";
+import { applyReferral } from "@/lib/referral";
 import { promoErrorText } from "@/lib/promo";
 import { euros } from "@/lib/money";
 
@@ -115,6 +116,8 @@ export async function createBooking(input: BookingInput): Promise<{ ok: true; to
     },
   });
 
+  // Code de parrainage saisi dans le récapitulatif : la marraine est enregistrée si la cliente vient pour la 1re fois
+  if (d.referralCode) await applyReferral(client.id, d.referralCode, { email: client.email, phone: d.phone, lang }).catch(() => false);
   if (d.marketing) await grantMarketing(client.id);
   if (!session && d.createAccount && !client.passwordHash) {
     await activateAccount(client.id, d.password);

@@ -65,10 +65,14 @@ export async function getGallery(lang: Lang) {
 
 /** Sélection de l'accueil : les réalisations « ★ Accueil », sinon les plus récentes. */
 export async function getFeatured(lang: Lang, max = 9) {
-  let rows = await db.media.findMany({ where: { published: true, featured: true }, orderBy: [{ position: "asc" }, { createdAt: "desc" }], include, take: max });
-  if (!rows.length) rows = await db.media.findMany({ where: { published: true }, orderBy: [{ position: "asc" }, { createdAt: "desc" }], include, take: max });
-  const total = await db.media.count({ where: { published: true } });
-  return { items: rows.map((r) => toItem(r, lang)), total };
+  const order = [{ position: "asc" as const }, { createdAt: "desc" as const }];
+  // Les trois lectures partent en même temps
+  const [featured, latest, total] = await Promise.all([
+    db.media.findMany({ where: { published: true, featured: true }, orderBy: order, include, take: max }),
+    db.media.findMany({ where: { published: true }, orderBy: order, include, take: max }),
+    db.media.count({ where: { published: true } }),
+  ]);
+  return { items: (featured.length ? featured : latest).map((r) => toItem(r, lang)), total };
 }
 
 /** Réalisations par prestation (pour les cartes Prestations et la réservation). */

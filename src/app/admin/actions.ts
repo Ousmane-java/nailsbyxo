@@ -14,7 +14,6 @@ import { euros, toCents } from "@/lib/money";
 import { parisParts, parisToUtc } from "@/lib/time";
 import { cancelBooking, completeBooking, confirmBooking, markNoShow, markPaid, resendConfirmation, sendReminder, sendThanks } from "@/lib/bookingOps";
 import { findOrCreateClient } from "@/lib/clients";
-import { runAutomations } from "@/lib/email/automations";
 import { autoEnglish, translationEnabled } from "@/lib/translate";
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -394,7 +393,6 @@ export async function saveSite(fd: FormData) {
     privateAddress: s(fd, "privateAddress"),
     accessInfo: s(fd, "accessInfo"),
     instagram: s(fd, "instagram").replace(/^@/, ""),
-    adminEmail: s(fd, "adminEmail"),
     aboutTitle: s(fd, "aboutTitle"),
     aboutText: s(fd, "aboutText"),
     aboutImageUrl: s(fd, "aboutImageUrl"),
@@ -492,15 +490,11 @@ export async function saveEmailSettings(fd: FormData) {
     birthdayEmailDays: s(fd, "birthdayEmailDays").split(/[,\s]+/).map(Number).filter((x) => x > 0),
     profileNudgeDays: n(fd, "profileNudgeDays", 7),
   });
-  done("/admin/emails");
+  // Adresse qui reçoit les alertes (nouvelle réservation, venue confirmée…)
+  await saveSetting("site", { adminEmail: s(fd, "adminEmail") });
+  done("/admin/reglages");
 }
 
-export async function runAutomationsNow(): Promise<Record<string, number>> {
-  await requireAdmin();
-  const res = await runAutomations();
-  done("/admin/emails");
-  return res;
-}
 
 // ---------- Annonces
 export async function saveAnnouncements(items: Announcement[]) {
@@ -609,6 +603,8 @@ export async function savePromo(fd: FormData) {
   if (!/^[A-Z0-9_-]{3,30}$/.test(code)) redirect("/admin/codes-promo?erreur=format");
   const other = await db.promoCode.findUnique({ where: { code } });
   if (other && other.id !== id) redirect("/admin/codes-promo?erreur=existe");
+  // Un code promo ne doit pas ressembler au code de parrainage d'une cliente
+  if (await db.client.findUnique({ where: { referralCode: code }, select: { id: true } })) redirect("/admin/codes-promo?erreur=parrainage");
   const type = s(fd, "type") === "amount" ? "amount" : "percent";
   const date = (k: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s(fd, k)) ? parisToUtc(s(fd, k), "12:00") : null);
   const data = {
@@ -644,7 +640,7 @@ export async function deletePromo(id: string) {
 
 /**
  * « Annoncer sur le site » depuis un code promo : crée une annonce en bandeau, déjà en ligne,
- * avec un lien qui applique le code tout seul, aux dates du code. Ajustable ensuite dans Annonces.
+ * qui affiche le code et mène à la réservation, aux dates du code. Ajustable ensuite dans Annonces.
  */
 export async function announcePromo(id: string) {
   await requireAdmin();
@@ -664,7 +660,7 @@ export async function announcePromo(id: string) {
     textEn: `${value("en")} ${p.newClientsOnly ? "your first set" : "your booking"} with code ${p.code}${endEn ? `, until ${endEn}` : ""} ✨`,
     linkLabel: "J'en profite",
     linkLabelEn: "Book now",
-    linkUrl: `/reserver?code=${p.code}`,
+    linkUrl: "/reserver", // la cliente saisit le code elle-même dans le récapitulatif
     style: "bar",
     bg: "#7b0f1f",
     fg: "#fbf7f2",

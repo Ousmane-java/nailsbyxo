@@ -14,18 +14,19 @@ import { getFeatured } from "@/lib/gallery";
 import GalleryGrid from "@/components/site/GalleryGrid";
 
 export default async function Home() {
-  const [hero, site, loyalty, lang, categories] = await Promise.all([
+  const lang = await getLang();
+  // Tout part en même temps : réglages, prestations et réalisations de l'accueil
+  const [hero, site, loyalty, categories, featured] = await Promise.all([
     getSetting("hero"),
     getSetting("site"),
     getSetting("loyalty"),
-    getLang(),
     db.category.findMany({
       orderBy: { position: "asc" },
       include: { services: { where: { active: true }, orderBy: { position: "asc" } } },
     }),
+    getFeatured(lang, 9),
   ]);
   const cats = categories.filter((c) => c.services.length);
-  const featured = await getFeatured(lang, 9);
   const t = tr(lang);
   const l = (p: string) => lp(lang, p);
   const area = pickEn(lang, site.areaLabel, site.areaLabelEn);

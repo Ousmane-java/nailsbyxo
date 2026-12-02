@@ -82,7 +82,8 @@ export default function MediaLibrary({ initial, categories, tags: initialTags }:
   const [items, setItems] = useState(initial);
   const [tags, setTags] = useState(initialTags);
   const [jobs, setJobs] = useState<Job[]>([]);
-  const [uploadService, setUploadService] = useState("");
+  const [batch, setBatch] = useState<string[] | null>(null); // réalisations à classer d'un coup (juste envoyées, ou « à classer »)
+  const [selecting, setSelecting] = useState(false);
   const [fService, setFService] = useState("");
   const [fTag, setFTag] = useState("");
   const [fState, setFState] = useState<"" | "unsorted" | "featured" | "hidden" | "video">("");
@@ -112,6 +113,7 @@ export default function MediaLibrary({ initial, categories, tags: initialTags }:
   async function upload(files: File[]) {
     if (!files.length) return;
     const start0 = jobs.length;
+    const added: string[] = [];
     setJobs((j) => [...j, ...files.map((f) => ({ name: f.name, status: "wait" as const }))]);
     for (const [k, original] of files.entries()) {
       const at = start0 + k;
@@ -121,7 +123,6 @@ export default function MediaLibrary({ initial, categories, tags: initialTags }:
         let file = original;
         if (/^(heic|heif)$/.test(extOf(file)) || /heic|heif/.test(file.type)) file = await heicToJpeg(file);
         const extra: Record<string, string | Blob> = {};
-        if (uploadService) extra.serviceId = uploadService;
         if (isVideoFile(file)) {
           const poster = await videoPoster(file);
           if (poster) extra.poster = new File([poster], "poster.jpg", { type: "image/jpeg" });
@@ -134,11 +135,24 @@ export default function MediaLibrary({ initial, categories, tags: initialTags }:
           },
           ...list,
         ]);
+        added.push(data.id);
         set({ status: "ok" });
       } catch (e) {
         set({ status: "error", error: e instanceof Error ? e.message : "Envoi impossible" });
       }
     }
+    if (added.length) setBatch(added); // on enchaîne : prestation et styles pour tout le lot
+  }
+
+  /** Classe un lot : prestation, styles, accueil (fenêtre « Classer ces réalisations »). */
+  function classify(ids: string[], c: { serviceId: string | null; tagIds: string[]; featured: boolean }) {
+    patchLocal(ids, (m) => ({ ...m, serviceId: c.serviceId ?? m.serviceId, tagIds: [...new Set([...m.tagIds, ...c.tagIds])], featured: c.featured || m.featured }));
+    start(async () => {
+      if (c.serviceId) await bulkMedia(ids, { serviceId: c.serviceId });
+      for (const t of c.tagIds) await bulkMedia(ids, { addTagId: t });
+      if (c.featured) await bulkMedia(ids, { featured: true });
+    });
+    setBatch(null);
   }
 
   // ----- Modifications
@@ -172,15 +186,7 @@ export default function MediaLibrary({ initial, categories, tags: initialTags }:
     setDragId(null);
     start(() => reorderMedia(items.map((m) => m.id)));
   }
-  function move(id: string, d: number) {
-    const i = items.findIndex((m) => m.id === id);
-    const j = i + d;
-    if (j < 0 || j >= items.length) return;
-    const next = [...items];
-    [next[i], next[j]] = [next[j], next[i]];
-    setItems(next);
-    start(() => reorderMedia(next.map((m) => m.id)));
-  }
+
 
   const current = items.find((m) => m.id === editing) ?? null;
   return (
@@ -206,15 +212,11 @@ export default function MediaLibrary({ initial, categories, tags: initialTags }:
           <div className="flex-1">
             <h2 className="font-display text-2xl">Ajouter des réalisations</h2>
             <p className="mt-1 text-sm text-soft">
-              Glisse tes photos et vidéos ici, ou choisis-les. Plusieurs d&apos;un coup. Les photos sont allégées, remises dans le bon sens, et leur position GPS est effacée.
+              Choisis plusieurs photos et vidéos d&apos;un coup (ou glisse-les ici). Ensuite, tu indiques la prestation et les styles pour tout le lot.
             </p>
           </div>
-          <label className="block w-full sm:w-72">
-            <span className="label">Les lier directement à</span>
-            <ServiceSelect categories={categories} value={uploadService} onChange={setUploadService} empty="— Aucune prestation —" />
-          </label>
-          <button type="button" className="btn btn-primary btn-sm shrink-0" onClick={() => input.current?.click()}>
-            + Choisir des fichiers
+          <button type="button" className="btn btn-primary shrink-0" onClick={() => input.current?.click()}>
+            + Ajouter des photos et vidéos
           </button>
           <input
             ref={input}
@@ -253,6 +255,18 @@ export default function MediaLibrary({ initial, categories, tags: initialTags }:
           </div>
         )}
       </div>
+
+      {/* Réalisations pas encore classées */}
+      {unsorted > 0 && !batch && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-blush px-5 py-4 text-sm text-bordeaux">
+          <span>
+            <strong className="font-medium">{unsorted} réalisation{unsorted > 1 ? "s" : ""} à classer</strong> : sans prestation ni style, elle{unsorted > 1 ? "s" : ""} n&apos;apparai{unsorted > 1 ? "ssent" : "t"} dans aucun filtre du site.
+          </span>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => setBatch(items.filter((m) => !m.serviceId && !m.tagIds.length).map((m) => m.id))}>
+            Les classer
+          </button>
+        </div>
+      )}
 
       {/* Filtres */}
       <div className="flex flex-wrap items-end gap-3">
@@ -299,12 +313,28 @@ export default function MediaLibrary({ initial, categories, tags: initialTags }:
             Retirer les filtres
           </button>
         )}
+        {items.length > 0 && (
+          <button
+            type="button"
+            className={`btn btn-sm ml-auto ${selecting ? "btn-primary" : "btn-ghost"}`}
+            onClick={() => {
+              setSelecting((v) => !v);
+              setSelected([]);
+            }}
+          >
+            {selecting ? "Terminer la sélection" : "Sélectionner"}
+          </button>
+        )}
       </div>
 
       {/* Actions groupées */}
-      {selected.length > 0 && (
+      {selecting && selected.length === 0 && (
+        <p className="rounded-2xl bg-cream px-5 py-3 text-sm text-soft">Touche les photos à sélectionner, puis choisis quoi faire.</p>
+      )}
+      {selecting && selected.length > 0 && (
         <div className="sticky top-3 z-20 flex flex-wrap items-center gap-2 rounded-2xl bg-ink px-4 py-3 text-sm text-ivory shadow-xl">
           <span className="mr-2">{selected.length} sélectionnée(s)</span>
+          <button type="button" className="rounded-full bg-ivory px-3 py-1.5 text-xs text-ink" onClick={() => setBatch(selected)}>Classer…</button>
           <select className="rounded-full bg-ivory/10 px-3 py-1.5 text-xs" value="" onChange={(e) => e.target.value && bulk({ serviceId: e.target.value === "none" ? null : e.target.value }, (m) => ({ ...m, serviceId: e.target.value === "none" ? null : e.target.value }))}>
             <option value="">Lier à une prestation…</option>
             <option value="none">— Aucune —</option>
@@ -331,7 +361,7 @@ export default function MediaLibrary({ initial, categories, tags: initialTags }:
           <button type="button" className="rounded-full bg-cherry px-3 py-1.5 text-xs" onClick={() => remove(selected)}>Supprimer</button>
           <span className="ml-auto flex gap-3 text-xs">
             <button type="button" className="underline" onClick={() => setSelected(shown.map((m) => m.id))}>Tout sélectionner</button>
-            <button type="button" className="underline" onClick={() => setSelected([])}>Annuler</button>
+            <button type="button" className="underline" onClick={() => setSelected([])}>Tout désélectionner</button>
           </span>
         </div>
       )}
@@ -346,13 +376,15 @@ export default function MediaLibrary({ initial, categories, tags: initialTags }:
           <p className="text-xs text-soft">
             {filtered
               ? `${shown.length} résultat(s). Retire les filtres pour changer l'ordre.`
-              : "Glisse une photo pour changer l'ordre (c'est l'ordre de la galerie). Clique dessus pour la classer."}
+              : selecting
+                ? "Mode sélection : touche les photos à choisir."
+                : "Clique sur une photo pour la modifier. Glisse-la pour changer l'ordre de la galerie."}
           </p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {shown.map((m) => (
               <div
                 key={m.id}
-                draggable={!filtered}
+                draggable={!filtered && !selecting}
                 onDragStart={() => setDragId(m.id)}
                 onDragOver={(e) => {
                   if (!dragId) return;
@@ -362,7 +394,7 @@ export default function MediaLibrary({ initial, categories, tags: initialTags }:
                 onDragEnd={dragEnd}
                 className={`group relative overflow-hidden rounded-2xl border bg-cream transition ${selected.includes(m.id) ? "border-bordeaux ring-2 ring-bordeaux" : "border-line"} ${dragId === m.id ? "opacity-40" : ""} ${m.published ? "" : "opacity-60"}`}
               >
-                <button type="button" onClick={() => setEditing(m.id)} className="block w-full text-left">
+                <button type="button" onClick={() => (selecting ? toggleSel(m.id) : setEditing(m.id))} className="block w-full text-left">
                   {m.thumbUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={m.thumbUrl} alt="" className="aspect-[4/5] w-full object-cover" loading="lazy" draggable={false} />
@@ -374,19 +406,15 @@ export default function MediaLibrary({ initial, categories, tags: initialTags }:
                     <div className="truncate text-[0.7rem] text-soft">{m.tagIds.map(tagName).join(" · ") || "Aucun style"}</div>
                   </div>
                 </button>
-                <div className="pointer-events-none absolute left-2 right-11 top-2 flex flex-wrap gap-1">
+                <div className={`pointer-events-none absolute left-2 top-2 flex flex-wrap gap-1 ${selecting ? "right-11" : "right-2"}`}>
                   {m.type === "video" && <span className="rounded-full bg-ink/70 px-2 py-0.5 text-[0.65rem] text-ivory">▶ Vidéo</span>}
                   {m.featured && <span className="rounded-full bg-bordeaux px-2 py-0.5 text-[0.65rem] text-ivory">★ Accueil</span>}
                   {!m.published && <span className="rounded-full bg-ink/70 px-2 py-0.5 text-[0.65rem] text-ivory">Masquée</span>}
                 </div>
-                <label className="absolute right-2 top-2 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-ivory/90 shadow">
-                  <input type="checkbox" checked={selected.includes(m.id)} onChange={() => toggleSel(m.id)} className="accent-[var(--bordeaux)]" aria-label="Sélectionner" />
-                </label>
-                {!filtered && (
-                  <div className="absolute bottom-[3.4rem] right-2 hidden gap-1 group-hover:flex">
-                    <button type="button" onClick={() => move(m.id, -1)} className="rounded-full bg-ivory/90 px-2 text-xs shadow" aria-label="Avancer">←</button>
-                    <button type="button" onClick={() => move(m.id, 1)} className="rounded-full bg-ivory/90 px-2 text-xs shadow" aria-label="Reculer">→</button>
-                  </div>
+                {selecting && (
+                  <span className={`pointer-events-none absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full border-2 text-sm shadow ${selected.includes(m.id) ? "border-bordeaux bg-bordeaux text-ivory" : "border-ivory bg-ivory/70"}`} aria-hidden>
+                    {selected.includes(m.id) ? "✓" : ""}
+                  </span>
                 )}
               </div>
             ))}
@@ -394,7 +422,22 @@ export default function MediaLibrary({ initial, categories, tags: initialTags }:
         </>
       )}
 
-      <TagManager tags={tags} setTags={setTags} items={items} setItems={setItems} />
+      <details className="card p-6">
+        <summary className="cursor-pointer font-display text-xl">Gérer les styles ({tags.length})</summary>
+        <div className="mt-4">
+          <TagManager tags={tags} setTags={setTags} items={items} setItems={setItems} />
+        </div>
+      </details>
+
+      {batch && batch.length > 0 && (
+        <ClassifyBatch
+          items={items.filter((m) => batch.includes(m.id))}
+          categories={categories}
+          tags={tags}
+          onDone={(c) => classify(batch, c)}
+          onLater={() => setBatch(null)}
+        />
+      )}
 
       {current && (
         <Editor
@@ -564,9 +607,8 @@ function TagManager({ tags, setTags, items, setItems }: { tags: TagT[]; setTags:
     });
 
   return (
-    <div className="card space-y-4 p-6">
+    <div className="space-y-4">
       <div>
-        <h2 className="font-display text-2xl">Styles</h2>
         <p className="text-sm text-soft">Ce sont les filtres de la galerie (en plus des prestations). Renomme-les ou ajoute les tiens ; l&apos;anglais est traduit automatiquement.</p>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -603,6 +645,132 @@ function TagManager({ tags, setTags, items, setItems }: { tags: TagT[]; setTags:
         <button className="btn btn-ghost btn-sm shrink-0" disabled={!name.trim() || pending}>Ajouter</button>
       </form>
       {err && <p className="text-xs text-cherry">{err}</p>}
+    </div>
+  );
+}
+
+// ---------- Classer un lot (juste après l'envoi, ou les réalisations « à classer »)
+
+function ClassifyBatch({
+  items, categories, tags, onDone, onLater,
+}: {
+  items: M[];
+  categories: Cat[];
+  tags: TagT[];
+  onDone: (c: { serviceId: string | null; tagIds: string[]; featured: boolean }) => void;
+  onLater: () => void;
+}) {
+  // Si tout le lot a déjà la même prestation, on la propose d'office
+  const same = items.every((m) => m.serviceId && m.serviceId === items[0]?.serviceId) ? items[0].serviceId : null;
+  const [serviceId, setServiceId] = useState<string | null>(same);
+  const [tagIds, setTagIds] = useState<string[]>([]);
+  const [featured, setFeatured] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => root.current?.focus(), []);
+  const n = items.length;
+  const photos = items.filter((m) => m.type === "image").length;
+  const videos = n - photos;
+
+  return (
+    <div
+      ref={root}
+      tabIndex={-1}
+      onKeyDown={(e) => e.key === "Escape" && onLater()}
+      className="confirm-backdrop fixed inset-0 z-[90] flex items-end justify-center bg-ink/40 p-0 outline-none backdrop-blur-md sm:items-center sm:p-6"
+    >
+      <div role="dialog" aria-modal="true" aria-labelledby="classify-title" className="confirm-card flex max-h-[94svh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl bg-ivory shadow-2xl sm:rounded-3xl">
+        <div className="border-b border-line px-6 pb-4 pt-6 sm:px-8">
+          <h2 id="classify-title" className="font-display text-3xl">
+            Classer {n > 1 ? `ces ${n} réalisations` : "cette réalisation"}
+          </h2>
+          <p className="mt-1 text-sm text-soft">
+            {[photos && `${photos} photo${photos > 1 ? "s" : ""}`, videos && `${videos} vidéo${videos > 1 ? "s" : ""}`].filter(Boolean).join(" et ")} · tout le lot reçoit la même prestation et les mêmes styles.
+          </p>
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+            {items.slice(0, 14).map((m) => (
+              <span key={m.id} className="relative h-16 w-14 shrink-0 overflow-hidden rounded-xl bg-cream">
+                {m.thumbUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={m.thumbUrl} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <video src={m.url} muted playsInline preload="metadata" className="h-full w-full object-cover" />
+                )}
+                {m.type === "video" && <span className="absolute bottom-1 left-1 rounded-full bg-ink/70 px-1.5 text-[0.6rem] text-ivory">▶</span>}
+              </span>
+            ))}
+            {n > 14 && <span className="flex h-16 w-14 shrink-0 items-center justify-center rounded-xl bg-cream text-xs text-soft">+{n - 14}</span>}
+          </div>
+        </div>
+
+        <div className="flex-1 space-y-7 overflow-y-auto px-6 py-6 sm:px-8">
+          <div>
+            <div className="label">1 · Quelle prestation ?</div>
+            <div className="space-y-4">
+              {categories.map((c) => (
+                <div key={c.id}>
+                  <div className="mb-2 text-xs uppercase tracking-wider text-soft">{c.name}</div>
+                  <div className="flex flex-wrap gap-2">
+                    {c.services.map((sv) => {
+                      const on = serviceId === sv.id;
+                      return (
+                        <button
+                          key={sv.id}
+                          type="button"
+                          onClick={() => setServiceId(on ? null : sv.id)}
+                          className={`rounded-2xl border px-4 py-2.5 text-sm transition-colors ${on ? "border-bordeaux bg-bordeaux text-ivory" : "border-line bg-cream hover:border-bordeaux"}`}
+                        >
+                          {on ? "✓ " : ""}
+                          {sv.name}
+                          {sv.active ? "" : " (masquée)"}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="label">2 · Quels styles ? (plusieurs possibles)</div>
+            <div className="flex flex-wrap gap-2">
+              {tags.map((t) => {
+                const on = tagIds.includes(t.id);
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setTagIds((l) => (on ? l.filter((x) => x !== t.id) : [...l, t.id]))}
+                    className={`rounded-full border px-4 py-2 text-sm transition-colors ${on ? "border-bordeaux bg-bordeaux text-ivory" : "border-line hover:border-bordeaux"}`}
+                  >
+                    {on ? "✓ " : ""}
+                    {t.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-cream px-4 py-3 text-sm">
+            <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} className="h-4 w-4 accent-[var(--bordeaux)]" />
+            ★ Mettre {n > 1 ? "ces réalisations" : "cette réalisation"} en avant sur l&apos;accueil
+          </label>
+        </div>
+
+        <div className="flex flex-col-reverse gap-2 border-t border-line px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <button type="button" onClick={onLater} className="btn btn-ghost btn-sm">
+            Plus tard
+          </button>
+          <button
+            type="button"
+            disabled={!serviceId && !tagIds.length && !featured}
+            onClick={() => onDone({ serviceId, tagIds, featured })}
+            className="btn btn-primary"
+          >
+            Classer {n > 1 ? `les ${n}` : ""}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

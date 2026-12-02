@@ -81,7 +81,6 @@ export default async function ReserverPage({ searchParams }: PageProps<"/reserve
         initialServiceId={typeof sp.prestation === "string" ? sp.prestation : undefined}
         initialDate={typeof sp.date === "string" ? sp.date : undefined}
         media={media}
-        initialCode={typeof sp.code === "string" ? sp.code.slice(0, 40) : undefined}
       />
     </div>
   );

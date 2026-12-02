@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Cormorant_Garamond, Jost, Pinyon_Script } from "next/font/google";
 import "./globals.css";
 import { getLang } from "@/lib/i18n-server";
@@ -30,10 +31,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const lang = await getLang();
   return (
     <html lang={lang} suppressHydrationWarning className={`${cormorant.variable} ${pinyon.variable} ${jost.variable} h-full`}>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: INIT_SCRIPT }} />
-      </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {/* Script de démarrage (classe « js », rideau d'intro) : exécuté avant l'affichage, sans alerte de React */}
+        <Script id="xo-init" strategy="beforeInteractive">
+          {INIT_SCRIPT}
+        </Script>
+        {children}
+      </body>
     </html>
   );
 }

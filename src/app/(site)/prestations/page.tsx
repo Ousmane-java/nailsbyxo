@@ -21,17 +21,19 @@ function duration(min: number) {
 export default async function PrestationsPage() {
   const lang = await getLang();
   const t = tr(lang);
-  const categories = await db.category.findMany({
-    orderBy: { position: "asc" },
-    include: {
-      services: {
-        where: { active: true },
-        orderBy: { position: "asc" },
-        include: { options: { where: { active: true } } },
+  const [categories, media] = await Promise.all([
+    db.category.findMany({
+      orderBy: { position: "asc" },
+      include: {
+        services: {
+          where: { active: true },
+          orderBy: { position: "asc" },
+          include: { options: { where: { active: true } } },
+        },
       },
-    },
-  });
-  const media = await getServiceMedia(lang, 24);
+    }),
+    getServiceMedia(lang, 24),
+  ]);
   const options = new Map<string, number>();
   categories.forEach((c) => c.services.forEach((s) => s.options.forEach((o) => options.set(pickEn(lang, o.name, o.nameEn), o.priceCents))));
 

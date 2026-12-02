@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { db } from "./db";
 import type { Gift } from "./booking-rules";
 export { depositFor } from "./booking-rules";
@@ -246,19 +247,29 @@ export const DEFAULTS = {
 export type SettingKey = keyof typeof DEFAULTS;
 type SettingValue<K extends SettingKey> = (typeof DEFAULTS)[K];
 
-export async function getSetting<K extends SettingKey>(key: K): Promise<SettingValue<K>> {
-  const row = await db.setting.findUnique({ where: { key } });
+/** Tous les réglages en UNE requête, partagée par toute la page (mise en page + page + composants). */
+const allSettings = cache(async () => {
+  const rows = await db.setting.findMany({ where: { key: { in: Object.keys(DEFAULTS) } } });
+  return new Map(rows.map((r) => [r.key, r.value]));
+});
+
+function parse<K extends SettingKey>(key: K, raw: string | undefined): SettingValue<K> {
   const base = DEFAULTS[key];
-  if (!row) return base;
+  if (!raw) return base;
   try {
-    return { ...base, ...JSON.parse(row.value) };
+    return { ...base, ...JSON.parse(raw) };
   } catch {
     return base;
   }
 }
 
+export async function getSetting<K extends SettingKey>(key: K): Promise<SettingValue<K>> {
+  return parse(key, (await allSettings()).get(key));
+}
+
 export async function saveSetting<K extends SettingKey>(key: K, value: Partial<SettingValue<K>>) {
-  const current = await getSetting(key);
+  // Lecture fraîche (pas la copie de la page) pour ne jamais écraser un réglage enregistré juste avant
+  const current = parse(key, (await db.setting.findUnique({ where: { key } }))?.value);
   const merged = { ...current, ...value };
   await db.setting.upsert({
     where: { key },

@@ -55,7 +55,7 @@ export default async function BookingDetail({ params, searchParams }: PageProps<
   const error = typeof sp.erreur === "string" ? sp.erreur : "";
   const b = await db.booking.findUnique({
     where: { id },
-    include: { client: true, service: true, emails: { orderBy: { createdAt: "desc" } } },
+    include: { client: { include: { referredBy: { select: { id: true, firstName: true, lastName: true } } } }, service: true, emails: { orderBy: { createdAt: "desc" } } },
   });
   if (!b) notFound();
   const act = bookingAction.bind(null, b.id);
@@ -342,6 +342,15 @@ export default async function BookingDetail({ params, searchParams }: PageProps<
           <div>{b.client.phone}</div>
           {b.client.instagram && <div>{b.client.instagram}</div>}
           {b.client.allergies && <div className="text-cherry">Allergies : {b.client.allergies}</div>}
+          {b.client.referredBy && (
+            <div className="pt-3 text-sm">
+              🍒 Parrainée par{" "}
+              <Link href={`/admin/clientes/${b.client.referredBy.id}`} className="underline hover:text-bordeaux">
+                {`${b.client.referredBy.firstName} ${b.client.referredBy.lastName}`.trim()}
+              </Link>
+              <span className="block text-xs text-soft">Cadeau pour les deux après sa 1re pose terminée.</span>
+            </div>
+          )}
           <div className="pt-3 text-xs text-soft">Règles acceptées le {fmtDateTime(b.rulesAcceptedAt)}</div>
         </div>
       </div>

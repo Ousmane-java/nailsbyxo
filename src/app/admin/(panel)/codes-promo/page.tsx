@@ -6,7 +6,6 @@ import { euros } from "@/lib/money";
 import { parisParts } from "@/lib/time";
 import { promoText } from "@/lib/booking-rules";
 import { promoUses } from "@/lib/promo";
-import { SITE_URL } from "@/lib/email/layout";
 import { announcePromo, deletePromo, savePromo } from "../../actions";
 import { getSetting } from "@/lib/settings";
 import Link from "next/link";
@@ -15,6 +14,7 @@ const ERRORS: Record<string, string> = {
   format: "Le code doit faire 3 à 30 caractères : lettres, chiffres, - ou _ (sans espace ni accent).",
   existe: "Ce code existe déjà.",
   valeur: "Indique une réduction (un pourcentage ou un montant).",
+  parrainage: "Ce code est déjà le code de parrainage d'une cliente : choisis-en un autre.",
 };
 
 const day = (d: Date | null) => (d ? parisParts(d).date : "");
@@ -80,7 +80,7 @@ export default async function CodesPromoAdmin({ searchParams }: { searchParams: 
   );
   // Annonces qui pointent vers un code (lien /reserver?code=…)
   const { items: annonces } = await getSetting("announcements");
-  const announced = (code: string) => annonces.some((a) => a.active && a.linkUrl.toUpperCase().includes(`CODE=${code}`));
+  const announced = (code: string) => annonces.some((a) => a.active && (a.text.toUpperCase().includes(code) || a.linkUrl.toUpperCase().includes(`CODE=${code}`)));
   const error = typeof sp.erreur === "string" ? ERRORS[sp.erreur] : "";
 
   return (
@@ -103,7 +103,6 @@ export default async function CodesPromoAdmin({ searchParams }: { searchParams: 
         {codes.length === 0 && <p className="text-sm text-soft">Aucun code pour l&apos;instant.</p>}
         {codes.map((p, i) => {
           const st = status(p, stats[i].uses);
-          const link = `${SITE_URL}/reserver?code=${p.code}`;
           return (
             <details key={p.id} className="card p-5">
               <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2">
@@ -126,9 +125,6 @@ export default async function CodesPromoAdmin({ searchParams }: { searchParams: 
                     {p.minTotalCents ? ` · dès ${euros(p.minTotalCents)} de prestation` : ""}
                     {p.onePerClient ? " · une fois par cliente" : ""}
                     {p.newClientsOnly ? " · première visite seulement" : ""}
-                  </li>
-                  <li>
-                    Lien qui pré-remplit le code : <span className="select-all break-all text-ink">{link}</span>
                   </li>
                 </ul>
                 <form action={savePromo} className="space-y-4">

@@ -48,7 +48,6 @@ export default async function AccueilAdmin() {
         <label className="block"><span className="label">Instagram</span><input name="instagram" defaultValue={site.instagram} className="field" /></label>
         <label className="block"><span className="label">Adresse exacte (envoyée après réservation)</span><input name="privateAddress" defaultValue={site.privateAddress} className="field" /></label>
         <label className="block"><span className="label">Infos d&apos;accès (code, étage…)</span><input name="accessInfo" defaultValue={site.accessInfo} className="field" /></label>
-        <label className="block"><span className="label">E-mail qui reçoit les alertes</span><input name="adminEmail" type="email" defaultValue={site.adminEmail} className="field" /></label>
         <label className="block"><span className="label">Lien avis Google</span><input name="googleReviewUrl" defaultValue={site.googleReviewUrl} className="field" /></label>
         <label className="block sm:col-span-2"><span className="label">Titre « à propos »</span><input name="aboutTitle" defaultValue={site.aboutTitle} className="field" /></label>
         <label className="block sm:col-span-2"><span className="label">Texte « à propos »</span><textarea name="aboutText" defaultValue={site.aboutText} className="field min-h-28" /></label>

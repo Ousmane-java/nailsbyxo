@@ -16,7 +16,7 @@ Variables nécessaires : voir `.env.example`.
 
 ## Base de données et fichiers (Supabase)
 
-- **Base PostgreSQL chez Supabase** (projet `nailsbyxo`, région Londres). `DATABASE_URL` = connexion du site (pooler, port 6543) ; `DIRECT_URL` = migrations (port 5432).
+- **Base PostgreSQL chez Supabase** (projet `nailsbyxo`, région Londres). `DATABASE_URL` = connexion du site et `DIRECT_URL` = migrations, toutes deux sur le pooler en mode session (port 5432) : environ 6x plus rapide que le mode transaction (6543) avec Prisma. En production sur Vercel, choisir la région de fonctions la plus proche de la base (Londres, `lhr1`).
 - **Migrations** dans `prisma/migrations/` : pour changer la base, modifier `prisma/schema.prisma` puis `npm run db:migrate:new -- nom_du_changement` (crée et applique la migration). En production : `npm run db:migrate`.
 - **Sécurité** (migration `0002_securite`) : protection RLS sur toutes les tables et aucun droit pour les visiteurs ; la Data API de Supabase est désactivée. Le site lit et écrit la base uniquement côté serveur.
 - **Fichiers dans Supabase Storage** (`src/lib/storage.ts`, clé `SUPABASE_SECRET_KEY`, côté serveur uniquement) :

@@ -29,7 +29,6 @@ export default function BookingFlow(props: {
   rewards: Reward[];
   initialServiceId?: string;
   initialDate?: string;
-  initialCode?: string;
   media?: Record<string, GalleryMedia[]>;
 }) {
   const { categories, settings, client, rewards } = props;
@@ -69,13 +68,14 @@ export default function BookingFlow(props: {
   const [marketing, setMarketing] = useState(false);
   const [createAccount, setCreateAccount] = useState(false);
   const [password, setPassword] = useState("");
-  const [referralCode, setReferralCode] = useState("");
-  // Code promo : vérifié par le serveur, recalculé ici si la prestation change
-  const [promoInput, setPromoInput] = useState(props.initialCode ?? "");
+  // Codes saisis par la cliente dans le récapitulatif (jamais appliqués automatiquement) :
+  // un code promo (réduction tout de suite) et/ou un code de parrainage (cadeau après la 1re pose).
+  const [codeOpen, setCodeOpen] = useState(false);
+  const [promoInput, setPromoInput] = useState("");
   const [promo, setPromo] = useState<{ code: string; text: string; rule: PromoRule } | null>(null);
+  const [referral, setReferral] = useState<{ code: string; sponsor: string; gift: string } | null>(null);
   const [promoMsg, setPromoMsg] = useState("");
   const [promoBusy, setPromoBusy] = useState(false);
-  const [promoTried, setPromoTried] = useState(false);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
   const panel = useRef<HTMLDivElement>(null);
@@ -155,22 +155,26 @@ export default function BookingFlow(props: {
     acceptRules && (!createAccount || password.length >= 8),
   ][step];
 
-  async function applyPromo(code = promoInput) {
+  async function applyCode(code = promoInput) {
     if (!code.trim()) return;
     setPromoBusy(true);
     setPromoMsg("");
     try {
-      const res = await fetch("/api/promo", {
+      const res = await fetch("/api/code", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, serviceId, optionIds, email: info.email, lang }),
+        body: JSON.stringify({ code, serviceId, optionIds, email: info.email, phone: info.phone, lang }),
       });
       const data = await res.json();
-      if (data.ok) {
+      if (data.ok && data.kind === "referral") {
+        setReferral({ code: data.code, sponsor: data.sponsor, gift: data.gift });
+        setPromoInput("");
+        setCodeOpen(false);
+      } else if (data.ok) {
         setPromo({ code: data.code, text: data.text, rule: data.rule });
-        setPromoInput(data.code);
+        setPromoInput("");
+        setCodeOpen(false);
       } else {
-        setPromo(null);
         setPromoMsg(data.error);
       }
     } catch {
@@ -179,14 +183,73 @@ export default function BookingFlow(props: {
     setPromoBusy(false);
   }
 
-  // Code reçu par un lien (/reserver?code=…) : appliqué en arrivant au paiement
   function goNext() {
-    const next = step + 1;
-    setStep(next);
-    if (next === 3 && props.initialCode && !promoTried) {
-      setPromoTried(true);
-      void applyPromo(props.initialCode);
-    }
+    setStep(step + 1);
+  }
+
+  /** Bloc « code promo ou parrainage » (dans le récapitulatif, à l'étape du paiement). */
+  function codeBox() {
+    const canAdd = !promo || !referral;
+    return (
+      <div className="space-y-2">
+        {referral && (
+          <div className="flex items-start justify-between gap-3 rounded-2xl bg-cream px-4 py-3 text-sm">
+            <span>
+              🍒 {t("Parrainée par", "Referred by")} <strong className="font-medium">{referral.sponsor}</strong>
+              <span className="block text-xs text-soft">
+                {t(`${referral.gift} pour toi après ta 1re pose (et pour ${referral.sponsor}).`, `${referral.gift} for you after your first set (and for ${referral.sponsor}).`)}
+                {!client && !createAccount && t(" Crée ton espace pour en profiter, maintenant ou plus tard.", " Create your account to enjoy it, now or later.")}
+              </span>
+            </span>
+            <button type="button" className="shrink-0 text-xs underline" onClick={() => setReferral(null)}>{t("Retirer", "Remove")}</button>
+          </div>
+        )}
+        {promo && (
+          <div className="flex items-start justify-between gap-3 rounded-2xl bg-cream px-4 py-3 text-sm">
+            <span>
+              🎟️ <strong className="font-medium tracking-wider">{promo.code}</strong> · {promo.text}
+              {!promoWins && (
+                <span className="block text-xs text-soft">
+                  {promoCents === 0
+                    ? t("Pas valable pour cette prestation.", "Not valid for this service.")
+                    : t("Ton cadeau est plus avantageux : c'est lui qui est appliqué.", "Your gift is a better deal, so it's the one applied.")}
+                </span>
+              )}
+            </span>
+            <button type="button" className="shrink-0 text-xs underline" onClick={() => setPromo(null)}>{t("Retirer", "Remove")}</button>
+          </div>
+        )}
+        {canAdd && !codeOpen && (
+          <button type="button" onClick={() => setCodeOpen(true)} className="text-sm text-bordeaux underline underline-offset-4">
+            + {promo ? t("Ajouter un code de parrainage", "Add a referral code") : referral ? t("Ajouter un code promo", "Add a promo code") : t("Ajouter un code promo ou de parrainage", "Add a promo or referral code")}
+          </button>
+        )}
+        {canAdd && codeOpen && (
+          <div>
+            <div className="flex gap-2">
+              <input
+                className="field flex-1 !py-2 uppercase tracking-wider"
+                value={promoInput}
+                onChange={(e) => { setPromoInput(e.target.value); setPromoMsg(""); }}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void applyCode(); } }}
+                placeholder={t("Ton code", "Your code")}
+                autoComplete="off"
+                autoFocus
+                aria-label={t("Code promo ou de parrainage", "Promo or referral code")}
+              />
+              <button type="button" className="btn btn-primary btn-sm shrink-0" disabled={!promoInput.trim() || promoBusy} onClick={() => applyCode()}>
+                {promoBusy ? "…" : t("Appliquer", "Apply")}
+              </button>
+            </div>
+            {promoMsg && <p className="mt-2 text-xs text-cherry">{promoMsg}</p>}
+            <button type="button" className="mt-2 text-xs text-soft underline" onClick={() => { setCodeOpen(false); setPromoInput(""); setPromoMsg(""); }}>
+              {t("Annuler", "Cancel")}
+            </button>
+          </div>
+        )}
+        {reward && !promo && <p className="text-xs text-soft">{t("Un seul avantage par rendez-vous : le plus intéressant pour toi est appliqué.", "One discount per appointment: the best one for you is applied.")}</p>}
+      </div>
+    );
   }
 
   function submit() {
@@ -195,7 +258,7 @@ export default function BookingFlow(props: {
       const res = await createBooking({
         serviceId, optionIds, date, time, ...info,
         inspirationUrl: inspi.url, paymentMode, acceptRules: acceptRules as true,
-        marketing, createAccount: !client && createAccount, password, referralCode,
+        marketing, createAccount: !client && createAccount, password, referralCode: referral?.code ?? "",
         promoCode: promo?.code ?? "",
       });
       if (!res.ok) {
@@ -452,42 +515,9 @@ export default function BookingFlow(props: {
 
           {step === 3 && (
             <div className="space-y-8">
-              <div>
-                <div className="label">{t("Code promo", "Promo code")}</div>
-                {promo ? (
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-blush px-5 py-4 text-sm text-bordeaux">
-                    <span>
-                      🎟️ <strong className="tracking-wider">{promo.code}</strong> · {promo.text}
-                      {!promoWins && (
-                        <span className="block text-xs opacity-80">
-                          {promoCents === 0
-                            ? t("Pas valable pour cette prestation.", "Not valid for this service.")
-                            : t("Ton cadeau est plus avantageux : c'est lui qui est appliqué.", "Your gift is a better deal, so it's the one applied.")}
-                        </span>
-                      )}
-                    </span>
-                    <button type="button" className="text-xs underline" onClick={() => { setPromo(null); setPromoInput(""); }}>
-                      {t("Retirer", "Remove")}
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex gap-2">
-                    <input
-                      className="field flex-1 uppercase tracking-wider"
-                      value={promoInput}
-                      onChange={(e) => { setPromoInput(e.target.value); setPromoMsg(""); }}
-                      onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void applyPromo(); } }}
-                      placeholder={t("Ex. NOEL10", "e.g. XMAS10")}
-                      autoComplete="off"
-                      aria-label={t("Code promo", "Promo code")}
-                    />
-                    <button type="button" className="btn btn-ghost btn-sm shrink-0" disabled={!promoInput.trim() || promoBusy} onClick={() => applyPromo()}>
-                      {promoBusy ? "…" : t("Appliquer", "Apply")}
-                    </button>
-                  </div>
-                )}
-                {promoMsg && <p className="mt-2 text-xs text-cherry">{promoMsg}</p>}
-                {reward && !promo && <p className="mt-2 text-xs text-soft">{t("Une seule réduction par rendez-vous : la plus avantageuse est appliquée.", "One discount per appointment: the best one is applied.")}</p>}
+              <div className="lg:hidden">
+                <div className="label">{t("Code promo ou parrainage", "Promo or referral code")}</div>
+                {codeBox()}
               </div>
 
               <div>
@@ -520,7 +550,6 @@ export default function BookingFlow(props: {
                   {createAccount && (
                     <div className="mt-4 grid gap-4 sm:grid-cols-2">
                       <Field label={t("Mot de passe (8 caractères min.) *", "Password (min. 8 characters) *")} type="password" value={password} onChange={setPassword} autoComplete="new-password" />
-                      <Field label={t("Code parrainage (facultatif)", "Referral code (optional)")} value={referralCode} onChange={setReferralCode} />
                     </div>
                   )}
                 </div>
@@ -575,7 +604,7 @@ export default function BookingFlow(props: {
 
       {/* Récap (ordinateur) */}
       <aside className="hidden lg:sticky lg:top-28 lg:block lg:self-start">
-        <Summary />
+        {Summary({})}
       </aside>
 
       {/* Récap (mobile) : barre fixe en bas */}
@@ -594,7 +623,7 @@ export default function BookingFlow(props: {
                 <span className="text-soft transition-transform group-open:rotate-180">⌃</span>
               </div>
             </summary>
-            <div className="mt-4 max-h-[60vh] overflow-y-auto pb-2"><Summary compact /></div>
+            <div className="mt-4 max-h-[60vh] overflow-y-auto pb-2">{Summary({ compact: true })}</div>
           </details>
         </div>
       )}
@@ -661,6 +690,9 @@ export default function BookingFlow(props: {
               )}
             </div>
           )}
+
+          {/* Code promo ou parrainage : demandé au moment du paiement, comme sur les sites de réservation */}
+          {service && step === 3 && !compact && <div className="border-t border-line pt-5">{codeBox()}</div>}
 
           {/* Total */}
           <div className="flex items-end justify-between border-t border-line pt-6">

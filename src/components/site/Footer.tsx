@@ -13,7 +13,9 @@ export default async function Footer({ site }: { site: SiteSettings }) {
       <div className="mx-auto max-w-7xl px-4 pb-10 pt-20 sm:px-8">
         <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
-            <div className="font-signature text-6xl leading-none text-blush sm:text-7xl">Nailsbyxo</div>
+            <Link href={l("/")} aria-label={t("Accueil Nails by XO", "Nails by XO home")} className="font-signature inline-block text-6xl leading-none text-blush transition-opacity hover:opacity-80 sm:text-7xl">
+              Nailsbyxo
+            </Link>
             <p className="mt-5 max-w-sm font-display text-xl text-ivory/80">{pickEn(lang, site.tagline, site.taglineEn)}</p>
             <Link href={l("/reserver")} className="btn mt-8 border border-ivory/60 text-ivory hover:bg-ivory hover:text-bordeaux">
               {t("Réserver ma pose", "Book my appointment")}
