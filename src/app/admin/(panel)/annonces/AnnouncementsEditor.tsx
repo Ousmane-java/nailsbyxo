@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import type { Announcement } from "@/lib/settings";
 import { saveAnnouncements } from "../../actions";
+import { askConfirm } from "@/components/ConfirmDialog";
 
 const PRESETS = [
   { name: "Bordeaux", bg: "#7b0f1f", fg: "#fbf7f2" },
@@ -109,7 +110,11 @@ export default function AnnouncementsEditor({ initial }: { initial: Announcement
               <input type="checkbox" checked={a.active} onChange={(e) => update(a.id, { active: e.target.checked })} className="h-4 w-4 accent-[var(--bordeaux)]" />
               Affichée sur le site
             </label>
-            <button type="button" onClick={() => confirm("Supprimer cette annonce ?") && (setSaved(false), setItems((l) => l.filter((x) => x.id !== a.id)))} className="text-sm text-cherry">
+            <button type="button" onClick={async () => {
+                if (!(await askConfirm("Supprimer cette annonce ? Elle disparaîtra du site après « Enregistrer et publier »."))) return;
+                setSaved(false);
+                setItems((l) => l.filter((x) => x.id !== a.id));
+              }} className="text-sm text-cherry">
               Supprimer
             </button>
           </div>

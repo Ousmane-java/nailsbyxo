@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { adminSend } from "@/lib/upload-client";
+import { askConfirm } from "@/components/ConfirmDialog";
 
 export function Save({ children = "Enregistrer", className = "" }: { children?: ReactNode; className?: string }) {
   const { pending } = useFormStatus();
@@ -13,14 +14,18 @@ export function Save({ children = "Enregistrer", className = "" }: { children?: 
   );
 }
 
-export function Confirm({ children, message, className = "btn btn-ghost btn-sm" }: { children: ReactNode; message: string; className?: string }) {
+/** Bouton d'envoi d'un formulaire, avec la fenêtre de confirmation moderne avant d'agir. */
+export function Confirm({ children, message, className = "btn btn-ghost btn-sm", danger, confirmLabel }: { children: ReactNode; message: string; className?: string; danger?: boolean; confirmLabel?: string }) {
   const { pending } = useFormStatus();
   return (
     <button
       disabled={pending}
       className={className}
-      onClick={(e) => {
-        if (!confirm(message)) e.preventDefault();
+      onClick={async (e) => {
+        e.preventDefault();
+        const button = e.currentTarget;
+        const form = button.form;
+        if (form && (await askConfirm({ message, danger, confirmLabel }))) form.requestSubmit(button);
       }}
     >
       {children}

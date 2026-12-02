@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { bulkMedia, deleteMedia, deleteTag, reorderMedia, saveTag, updateMedia } from "../../actions";
 import { extOf, isVideoFile } from "@/lib/image-client";
 import { adminSend } from "@/lib/upload-client";
+import { askConfirm } from "@/components/ConfirmDialog";
 
 type M = {
   id: string;
@@ -146,8 +147,8 @@ export default function MediaLibrary({ initial, categories, tags: initialTags }:
     patchLocal(selected, local);
     start(() => bulkMedia(selected, op));
   }
-  function remove(ids: string[]) {
-    if (!confirm(ids.length > 1 ? `Supprimer ces ${ids.length} réalisations ? Les fichiers seront effacés.` : "Supprimer cette réalisation ? Le fichier sera effacé.")) return;
+  async function remove(ids: string[]) {
+    if (!(await askConfirm(ids.length > 1 ? `Supprimer ces ${ids.length} réalisations ? Les photos et vidéos seront effacées définitivement.` : "Supprimer cette réalisation ? La photo ou la vidéo sera effacée définitivement."))) return;
     setItems((list) => list.filter((m) => !ids.includes(m.id)));
     setSelected((s) => s.filter((id) => !ids.includes(id)));
     if (editing && ids.includes(editing)) setEditing(null);
@@ -584,8 +585,8 @@ function TagManager({ tags, setTags, items, setItems }: { tags: TagT[]; setTags:
                 type="button"
                 className="text-soft hover:text-cherry"
                 aria-label={`Supprimer ${t.name}`}
-                onClick={() => {
-                  if (!confirm(`Supprimer le style « ${t.name} » ? Les réalisations restent, sans ce style.`)) return;
+                onClick={async () => {
+                  if (!(await askConfirm(`Supprimer le style « ${t.name} » ? Les réalisations restent, sans ce style.`))) return;
                   setTags(tags.filter((x) => x.id !== t.id));
                   setItems((l) => l.map((m) => ({ ...m, tagIds: m.tagIds.filter((x) => x !== t.id) })));
                   start(() => deleteTag(t.id));

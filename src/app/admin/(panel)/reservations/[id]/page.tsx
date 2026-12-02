@@ -184,7 +184,7 @@ export default async function BookingDetail({ params, searchParams }: PageProps<
             <form action={act} className="h-full">
               <input type="hidden" name="action" value="confirmBooking" />
               <Confirm className="block h-full w-full" message="Confirmer ce rendez-vous ? La cliente reçoit l'e-mail de confirmation avec l'adresse exacte et les infos pratiques.">
-                <StepFace n={1} title="Confirmer" state="todo" sub={`Réservation reçue le ${fmtDateTime(b.createdAt)}, acompte payé`} hint="Confirmer le RDV" />
+                <StepFace n={1} title="Confirmer" state="todo" sub={`Réservation reçue le ${fmtDateTime(b.createdAt)}, ${b.paidOnlineCents <= 0 ? "rien à payer" : b.paymentMode === "FULL" ? `totalité payée (${euros(b.paidOnlineCents)})` : `acompte payé (${euros(b.paidOnlineCents)})`}`} hint="Confirmer le RDV" />
               </Confirm>
             </form>
           ) : (

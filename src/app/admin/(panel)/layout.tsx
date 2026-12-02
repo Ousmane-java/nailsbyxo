@@ -1,4 +1,5 @@
 import AdminShell from "@/components/admin/AdminShell";
+import { ConfirmHost } from "@/components/ConfirmDialog";
 import { requireAdmin } from "@/lib/session";
 import { adminLogout } from "../actions";
 
@@ -16,6 +17,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/admin">) {
       }
     >
       {children}
+      <ConfirmHost />
     </AdminShell>
   );
 }
