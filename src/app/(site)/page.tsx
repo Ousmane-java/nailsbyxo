@@ -11,6 +11,7 @@ import { giftActive, giftPhrase } from "@/lib/booking-rules";
 import { getLang } from "@/lib/i18n-server";
 import { lp, pickEn, tr } from "@/lib/i18n";
 import { getFeatured } from "@/lib/gallery";
+import { getCategoryPhotos } from "@/lib/categories";
 import GalleryGrid from "@/components/site/GalleryGrid";
 
 export default async function Home() {
@@ -27,6 +28,10 @@ export default async function Home() {
     getFeatured(lang, 9),
   ]);
   const cats = categories.filter((c) => c.services.length);
+  // Cartes en photo seulement si CHAQUE catégorie en a une (sinon toutes en texte : jamais de mélange)
+  const catPhotos = await getCategoryPhotos(cats.map((c) => c.id));
+  const withPhotos = cats.length > 0 && cats.every((c) => catPhotos[c.id]);
+  const gridCols = cats.length === 4 ? "lg:grid-cols-4" : cats.length % 3 === 0 || cats.length > 4 ? "lg:grid-cols-3" : "lg:grid-cols-2";
   const t = tr(lang);
   const l = (p: string) => lp(lang, p);
   const area = pickEn(lang, site.areaLabel, site.areaLabelEn);
@@ -76,30 +81,54 @@ export default async function Home() {
             <SectionTitle eyebrow={t("Prestations", "Services")} title={t("Tes envies,", "Your wishes,")} script={t("sublimées", "made real")} />
             <Link data-reveal="fade" href={l("/prestations")} className="btn btn-ghost">{t("Tous les tarifs", "All prices")}</Link>
           </div>
-          <div className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className={`mt-16 grid gap-5 sm:grid-cols-2 ${gridCols}`}>
             {cats.map((c, i) => {
               const min = Math.min(...c.services.map((s) => s.priceCents));
+              const photo = withPhotos ? catPhotos[c.id] : null;
               return (
                 <Link
                   key={c.id}
                   href={l(`/prestations#${c.id}`)}
                   data-reveal="up"
                   data-delay={String(i * 0.08)}
-                  className="group relative flex min-h-[320px] flex-col justify-between overflow-hidden rounded-[2rem] border border-line bg-cream p-7 transition-colors duration-500 hover:border-bordeaux"
+                  className={`group relative flex flex-col justify-between overflow-hidden rounded-[2rem] border p-7 transition-colors duration-500 hover:border-bordeaux ${photo ? "min-h-[420px] border-transparent bg-ink" : "min-h-[320px] border-line bg-cream"}`}
                 >
-                  <div className="absolute inset-0 translate-y-full bg-bordeaux transition-transform duration-700 ease-[cubic-bezier(.7,0,.2,1)] group-hover:translate-y-0" />
+                  {photo ? (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={photo} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-110" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/10" />
+                      <div className="absolute inset-0 translate-y-full bg-bordeaux/85 transition-transform duration-700 ease-[cubic-bezier(.7,0,.2,1)] group-hover:translate-y-0" />
+                    </>
+                  ) : (
+                    <div className="absolute inset-0 translate-y-full bg-bordeaux transition-transform duration-700 ease-[cubic-bezier(.7,0,.2,1)] group-hover:translate-y-0" />
+                  )}
+                  {/* Texte : nom en haut sous le numéro (design d'origine). Photo : nom en bas, sur le dégradé. */}
                   <div className="relative">
-                    <div className="font-display text-6xl text-bordeaux/25 transition-colors duration-500 group-hover:text-blush/40">0{i + 1}</div>
-                    <h3 className="mt-6 font-display text-3xl text-ink transition-colors duration-500 group-hover:text-ivory">{pickEn(lang, c.name, c.nameEn)}</h3>
-                    <p className="mt-3 text-sm text-soft transition-colors duration-500 group-hover:text-ivory/70">
-                      {c.services.slice(0, 3).map((s) => pickEn(lang, s.name, s.nameEn)).join(" · ")}
-                    </p>
+                    <div className={`font-display text-6xl transition-colors duration-500 ${photo ? "text-ivory/60 group-hover:text-blush/60" : "text-bordeaux/25 group-hover:text-blush/40"}`}>0{i + 1}</div>
+                    {!photo && (
+                      <>
+                        <h3 className="mt-6 font-display text-3xl text-ink transition-colors duration-500 group-hover:text-ivory">{pickEn(lang, c.name, c.nameEn)}</h3>
+                        <p className="mt-3 text-sm text-soft transition-colors duration-500 group-hover:text-ivory/70">
+                          {c.services.slice(0, 3).map((s) => pickEn(lang, s.name, s.nameEn)).join(" · ")}
+                        </p>
+                      </>
+                    )}
                   </div>
-                  <div className="relative flex items-end justify-between">
-                    <span className="text-sm text-soft transition-colors duration-500 group-hover:text-ivory/70">
-                      {t("dès", "from")} <span className="font-display text-3xl text-bordeaux transition-colors duration-500 group-hover:text-ivory">{euros(min, lang)}</span>
-                    </span>
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full border border-bordeaux text-bordeaux transition-all duration-500 group-hover:rotate-[-45deg] group-hover:border-ivory group-hover:text-ivory">→</span>
+                  <div className="relative">
+                    {photo && (
+                      <>
+                        <h3 className="font-display text-3xl text-ivory">{pickEn(lang, c.name, c.nameEn)}</h3>
+                        <p className="mt-3 text-sm text-ivory/80">{c.services.slice(0, 3).map((s) => pickEn(lang, s.name, s.nameEn)).join(" · ")}</p>
+                      </>
+                    )}
+                    <div className={`flex items-end justify-between ${photo ? "mt-6" : ""}`}>
+                      <span className={`text-sm transition-colors duration-500 ${photo ? "text-ivory/80" : "text-soft group-hover:text-ivory/70"}`}>
+                        {t("dès", "from")}{" "}
+                        <span className={`font-display text-3xl transition-colors duration-500 ${photo ? "text-ivory" : "text-bordeaux group-hover:text-ivory"}`}>{euros(min, lang)}</span>
+                      </span>
+                      <span className={`flex h-11 w-11 items-center justify-center rounded-full border transition-all duration-500 group-hover:rotate-[-45deg] ${photo ? "border-ivory text-ivory" : "border-bordeaux text-bordeaux group-hover:border-ivory group-hover:text-ivory"}`}>→</span>
+                    </div>
                   </div>
                 </Link>
               );

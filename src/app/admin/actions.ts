@@ -200,8 +200,15 @@ export async function saveCategory(fd: FormData) {
   const old = id ? await db.category.findUnique({ where: { id } }) : null;
   const [nameEn] = await autoEnglish([{ fr: name, oldFr: old?.name, oldEn: old?.nameEn }]);
   const data = { name, nameEn, position: n(fd, "position") };
-  if (id) await db.category.update({ where: { id }, data });
-  else await db.category.create({ data });
+  const cat = id ? await db.category.update({ where: { id }, data }) : await db.category.create({ data });
+  // Photo de la catégorie (accueil) : choisie à la main, ou vide pour la photo automatique
+  if (fd.has("photo")) {
+    const photos = (await getSetting("categoryPhotos")).byId;
+    const photo = s(fd, "photo");
+    if (photo) photos[cat.id] = photo;
+    else delete photos[cat.id];
+    await saveSetting("categoryPhotos", { byId: photos });
+  }
   done("/admin/prestations");
 }
 

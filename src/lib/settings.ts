@@ -223,6 +223,10 @@ export const DEFAULTS = {
   announcements: {
     items: [] as Announcement[],
   },
+  // Photo choisie à la main pour chaque catégorie (cartes de l'accueil). Vide = photo automatique.
+  categoryPhotos: {
+    byId: {} as Record<string, string>,
+  },
   legal: {
     ownerName: "",
     legalStatus: "Entrepreneur individuel (micro-entreprise)",

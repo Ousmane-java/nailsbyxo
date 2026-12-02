@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { PageHead } from "@/components/admin/AdminShell";
+import { getCategoryPhotos } from "@/lib/categories";
+import { getSetting } from "@/lib/settings";
 import { Confirm, MediaInput, Save, Toggle } from "@/components/admin/ui";
 import { db } from "@/lib/db";
 import { euros } from "@/lib/money";
@@ -11,17 +13,42 @@ export default async function PrestationsAdmin() {
     include: { services: { orderBy: { position: "asc" }, include: { options: true, _count: { select: { media: true } } } } },
   });
 
+  // Cartes de l'accueil : en photo seulement si toutes les catégories affichées en ont une
+  const shown = categories.filter((c) => c.services.some((x) => x.active));
+  const [photos, chosen] = await Promise.all([getCategoryPhotos(shown.map((c) => c.id)), getSetting("categoryPhotos")]);
+  const missing = shown.filter((c) => !photos[c.id]);
+
   return (
     <div className="max-w-5xl space-y-8">
       <PageHead title="Prestations" sub="Prix, durées, options et photos. La durée sert à calculer les créneaux. La version anglaise du site est traduite automatiquement." />
 
+      <div className={`rounded-2xl px-5 py-4 text-sm ${missing.length ? "bg-cream" : "bg-blush text-bordeaux"}`}>
+        <strong className="font-medium">Cartes « Prestations » de l&apos;accueil :</strong>{" "}
+        {missing.length
+          ? `affichées en texte, car ${missing.length} catégorie${missing.length > 1 ? "s n'ont" : " n'a"} pas encore de photo (${missing.map((c) => c.name).join(", ")}). Elles passeront toutes en photo dès que chaque catégorie en aura une.`
+          : "affichées en photo ✓ (chaque catégorie a une photo)."}
+        <span className="mt-1 block text-xs text-soft">
+          La photo vient de tes réalisations liées à la catégorie (★ Accueil en priorité), ou de celle que tu choisis ci-dessous.
+        </span>
+      </div>
+
       {categories.map((c) => (
         <section key={c.id} className="card p-6">
-          <form action={saveCategory} className="flex flex-wrap items-end gap-3">
+          <form action={saveCategory} className="flex flex-wrap items-end gap-4">
             <input type="hidden" name="id" value={c.id} />
             <label className="block flex-1"><span className="label">Catégorie</span><input name="name" defaultValue={c.name} className="field font-display !text-xl" /></label>
             <label className="block w-24"><span className="label">Ordre</span><input name="position" type="number" defaultValue={c.position} className="field" /></label>
             <Save />
+            <div className="w-full sm:w-auto">
+              <MediaInput autoSave name="photo" label="Photo de la catégorie (accueil)" value={chosen.byId[c.id] ?? ""} accept="image/*" />
+              <p className="mt-1 text-xs text-soft">
+                {chosen.byId[c.id]
+                  ? "Choisie à la main. « Retirer » = photo automatique."
+                  : photos[c.id]
+                    ? "Automatique : une de tes réalisations. Tu peux en choisir une autre."
+                    : "Aucune photo : ajoute des réalisations à cette catégorie, ou choisis-en une."}
+              </p>
+            </div>
           </form>
           {c.services.length === 0 && (
             <form action={deleteCategory.bind(null, c.id)} className="mt-2"><Confirm message="Supprimer cette catégorie ?">Supprimer la catégorie</Confirm></form>
