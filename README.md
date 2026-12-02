@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nails by XO — site + admin
 
-## Getting Started
+Site vitrine animé, réservation avec acompte ou paiement complet, espace cliente (fidélité, anniversaire, parrainage), e-mails automatiques et back-office complet.
+Réalisé par Wincom Consulting.
 
-First, run the development server:
+## Lancer en local
 
 ```bash
+npm install
+npm run db:migrate      # crée / met à jour les tables dans Supabase
+npm run db:seed         # (base vide uniquement) tarifs, planning par défaut, styles, compte admin
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Variables nécessaires : voir `.env.example`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Base de données et fichiers (Supabase)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Base PostgreSQL chez Supabase** (projet `nailsbyxo`, région Londres). `DATABASE_URL` = connexion du site (pooler, port 6543) ; `DIRECT_URL` = migrations (port 5432).
+- **Migrations** dans `prisma/migrations/` : pour changer la base, modifier `prisma/schema.prisma` puis `npm run db:migrate:new -- nom_du_changement` (crée et applique la migration). En production : `npm run db:migrate`.
+- **Sécurité** (migration `0002_securite`) : protection RLS sur toutes les tables et aucun droit pour les visiteurs ; la Data API de Supabase est désactivée. Le site lit et écrit la base uniquement côté serveur.
+- **Fichiers dans Supabase Storage** (`src/lib/storage.ts`, clé `SUPABASE_SECRET_KEY`, côté serveur uniquement) :
+  - espace public `site` : réalisations, grand visuel, photos des prestations ;
+  - espace privé `inspi` : photos d'inspiration des clientes, lues via `/api/media/inspi/…` (lien temporaire d'une heure).
+- **Envoi des fichiers** : les vidéos de l'admin vont directement du navigateur vers Supabase (Vercel limite une requête à 4,5 Mo), puis le serveur efface leur position GPS ; les photos de plus de 3,5 Mo sont allégées dans le navigateur. Chaque photo est nettoyée (sens corrigé, **métadonnées et GPS supprimés**, WebP en deux tailles). Vidéos : 50 Mo maximum (offre gratuite de Supabase).
+- Sans `SUPABASE_URL` / `SUPABASE_SECRET_KEY`, les fichiers restent dans `./uploads` (développement hors ligne).
+- Ancienne base locale gardée en sauvegarde : `prisma/dev.backup-avant-supabase.db`.
 
-## Learn More
+- Site : http://localhost:3000
+- Admin : http://localhost:3000/admin — identifiants dans `.env` (`ADMIN_EMAIL` / `ADMIN_PASSWORD`). À changer dans **Admin → Réglages** dès la première connexion.
 
-To learn more about Next.js, take a look at the following resources:
+## Français / anglais
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Le site public existe en deux langues : `/` (français) et `/en/...` (anglais), avec un sélecteur FR / EN dans l'en-tête. L'admin reste en français.
+- `src/proxy.ts` sert `/en/...` avec la même page et la langue « en » ; les textes fixes sont traduits dans le code (`tr(lang)("FR", "EN")`).
+- L'admin écrit **uniquement en français**. À chaque enregistrement, les textes modifiés sont traduits automatiquement en anglais par Claude (`src/lib/translate.ts`, clé `ANTHROPIC_API_KEY`) et gardés en base. Sans clé, un texte modifié s'affiche en français sur /en. Réglages → « Traduire tout le site en anglais » rattrape les textes manquants.
+- Les e-mails des clientes partent dans la langue de leur dernière réservation ou inscription (`Client.lang`). Les alertes admin restent en français.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Ce que l'admin contrôle
 
-## Deploy on Vercel
+| Section | Contenu |
+|---|---|
+| Tableau de bord | CA, encaissements, RDV du jour, RDV non confirmés, à clôturer |
+| Agenda | Vue semaine |
+| Réservations | Détail, clôturer (encaissé sur place + frais de retard), absente, annuler, déplacer, ajouter un RDV pris en DM |
+| Clientes | Fiches, notes, preuve du consentement marketing, cadeaux manuels |
+| Prestations | Prix, **durées**, options (strass, XL…), photos, ordre, visibilité |
+| Planning & dispos | Horaires par jour (fermeture après minuit possible), pauses, **majoration soirée** (ex. jeudi dès 19h +10 €), fermetures / créneaux bloqués, réservable X jours à l'avance, créneaux toutes les heures, **acompte en % (50 % par défaut) ou fixe** |
+| Site & accueil | **Héros vidéo OU image**, textes, voile, à propos, adresse, règles du salon |
+| Réalisations | Photos et vidéos (envoi multiple), classées par **prestation** et par **style** (filtres de /galerie), ★ accueil, masquer, ordre par glisser-déposer, actions groupées, styles modifiables |
+| Codes promo | Codes en % ou en €, dates, nombre d'utilisations, une fois par cliente, 1re visite, bouton « Annoncer sur le site » |
+| Annonces | Bandeau en haut du site ou pop-up, lien, couleurs, dates de début et de fin |
+| Fidélité & cadeaux | Carte fidélité, bienvenue, parrainage, anniversaire |
+| E-mails | Réglage des délais, aperçu de chaque modèle, journal, bouton « Lancer les envois » |
+| Réglages | Connexions, **infos légales** (SIRET, adresse, médiateur, hébergeur, politique de report) qui remplissent /mentions-legales, /cgv et /confidentialite, mot de passe |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## E-mails automatiques
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Toutes les clientes** : confirmation, rappel 24h + « Je confirme ma venue » (alerte admin quand elle confirme), merci + avis quand la pose est terminée, absence, annulation.
+- **Seulement les abonnées** (case cochée, décochée par défaut) : 3 relances (J+18, J+28, J+45 avec cadeau), anniversaire (J-30, J-15, J-5), rappel « complète ton profil ».
+- **Mot de passe oublié** : lien sécurisé valable 1 heure.
+- Les relances et e-mails anniversaire s'arrêtent dès que la cliente reprend rendez-vous. Aucun e-mail n'est envoyé deux fois.
+
+## À brancher plus tard
+
+- `ANTHROPIC_API_KEY` : traduction anglaise automatique des textes de l'admin.
+
+| Quoi | Comment |
+|---|---|
+| **Stripe** | `STRIPE_SECRET_KEY` + Checkout dans `src/app/(site)/reservation/[token]/actions.ts` (aujourd'hui : paiement simulé). Le webhook appelle `markPaid()`. |
+| **Resend** | `RESEND_API_KEY` et `EMAIL_FROM` dans l'environnement : les e-mails partent automatiquement (déjà codé). |
+| **Envois planifiés** | `CRON_SECRET` + Vercel Cron toutes les heures sur `/api/cron`. |
+| **Variables Supabase sur Vercel** | Copier `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY` dans les variables d'environnement du projet Vercel. |
+| **Domaine** | `SITE_URL` (liens dans les e-mails). |

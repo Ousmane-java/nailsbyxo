@@ -1,0 +1,245 @@
+// Base PostgreSQL hébergée chez Supabase.
+// DATABASE_URL : connexion du site (pooler, mode transaction) ; DIRECT_URL : migrations.
+// Changer le schéma : modifier ce fichier puis `npm run db:migrate:new -- nom_du_changement`.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  resetTokenHash String?   @unique
+  resetExpiresAt DateTime?
+  createdAt    DateTime @default(now())
+}
+
+// Réglages éditables dans l'admin (accueil, règles, fidélité, e-mails...). value = JSON.
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  name     String
+  nameEn   String   @default("")
+  position Int       @default(0)
+  services Service[]
+}
+
+model Service {
+  id          String          @id @default(cuid())
+  name        String
+  description String          @default("")
+  nameEn        String        @default("")
+  descriptionEn String        @default("")
+  priceCents  Int
+  durationMin Int
+  imageUrl    String?
+  active      Boolean         @default(true)
+  position    Int             @default(0)
+  // Jours conseillés avant la prochaine visite (relances).
+  rebookDays  Int             @default(21)
+  categoryId  String
+  category    Category        @relation(fields: [categoryId], references: [id])
+  options     ServiceOption[]
+  bookings    Booking[]
+  media       Media[]
+}
+
+model ServiceOption {
+  id            String  @id @default(cuid())
+  name          String
+  nameEn        String   @default("")
+  priceCents    Int
+  extraMinutes  Int     @default(0)
+  active        Boolean @default(true)
+  serviceId     String
+  service       Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+}
+
+// Planning hebdomadaire. weekday : 0 = dimanche ... 6 = samedi. Heures en "HH:MM".
+// Si closeTime <= openTime, la fermeture est le lendemain (ex. 12:00 -> 02:00).
+// À partir de surchargeFrom, les rendez-vous sont majorés de surchargeCents.
+model WorkDay {
+  weekday        Int     @id
+  isOpen         Boolean @default(false)
+  openTime       String  @default("10:00")
+  closeTime      String  @default("19:00")
+  breakStart     String?
+  breakEnd       String?
+  surchargeFrom  String?
+  surchargeCents Int     @default(0)
+}
+
+// Congés, jours fermés, créneaux bloqués à la main.
+model TimeOff {
+  id        String   @id @default(cuid())
+  startsAt  DateTime
+  endsAt    DateTime
+  reason    String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model Client {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  lang              String    @default("fr") // langue des e-mails : fr | en
+  firstName         String
+  lastName          String    @default("")
+  phone             String    @default("")
+  instagram         String    @default("")
+  passwordHash      String?   // null = cliente sans compte
+  resetTokenHash    String?   @unique
+  resetExpiresAt    DateTime?
+  accountCreatedAt  DateTime?
+  birthdayDay       Int?
+  birthdayMonth     Int?
+  nailShape         String    @default("")
+  allergies         String    @default("")
+  adminNotes        String    @default("")
+  marketingOptIn    Boolean   @default(false)
+  marketingOptInAt  DateTime?
+  marketingOptOutAt DateTime?
+  unsubscribeToken  String    @unique @default(cuid())
+  points            Int       @default(0)
+  referralCode      String    @unique
+  referredById      String?
+  referredBy        Client?   @relation("Referral", fields: [referredById], references: [id])
+  referrals         Client[]  @relation("Referral")
+  createdAt         DateTime  @default(now())
+  bookings          Booking[]
+  emails            EmailLog[]
+  rewards           Reward[]
+}
+
+// Statuts : PENDING_PAYMENT -> AWAITING (payé, à confirmer par l'admin) -> CONFIRMED -> COMPLETED
+//          (ou CANCELLED, NO_SHOW)
+model Booking {
+  id              String    @id @default(cuid())
+  token           String    @unique @default(cuid())
+  clientId        String
+  client          Client    @relation(fields: [clientId], references: [id])
+  serviceId       String
+  service         Service   @relation(fields: [serviceId], references: [id])
+  optionsJson     String    @default("[]") // [{id,name,priceCents,extraMinutes}]
+  startsAt        DateTime
+  endsAt          DateTime
+  status          String    @default("PENDING_PAYMENT")
+  paymentMode     String    @default("DEPOSIT") // DEPOSIT | FULL
+  totalCents      Int
+  discountCents   Int       @default(0)
+  discountLabel   String    @default("")
+  surchargeCents  Int       @default(0) // majoration soirée
+  rewardId        String?
+  promoCodeId     String?
+  promoCode       PromoCode? @relation(fields: [promoCodeId], references: [id])
+  depositCents    Int
+  paidOnlineCents Int       @default(0)
+  paidOnSiteCents Int       @default(0)
+  lateFeeCents    Int       @default(0)
+  paymentRef      String?
+  inspirationUrl  String?
+  clientNote      String    @default("")
+  adminNote       String    @default("")
+  confirmedAt     DateTime? // confirmé par l'admin
+  clientConfirmedAt DateTime?
+  rulesAcceptedAt DateTime
+  cancelledAt     DateTime?
+  cancelledBy     String?   // CLIENT | ADMIN
+  createdAt       DateTime  @default(now())
+  emails          EmailLog[]
+}
+
+// Récompenses (cadeau anniversaire, fidélité, parrainage, création de compte).
+model Reward {
+  id          String    @id @default(cuid())
+  clientId    String
+  client      Client    @relation(fields: [clientId], references: [id])
+  kind        String    // BIRTHDAY | LOYALTY | REFERRAL | WELCOME
+  label       String
+  amountCents Int       @default(0)
+  percent     Int       @default(0)
+  capCents    Int       @default(0) // plafond pour un cadeau en %
+  validFrom   DateTime
+  validUntil  DateTime
+  usedAt      DateTime?
+  bookingId   String?
+  createdAt   DateTime  @default(now())
+}
+
+// Journal de tous les e-mails (envoyés, ou en aperçu tant que Resend n'est pas branché).
+model EmailLog {
+  id        String   @id @default(cuid())
+  kind      String
+  to        String
+  subject   String
+  html      String
+  status    String   // PREVIEW | SENT | FAILED
+  error     String?
+  dedupeKey String?  @unique
+  clientId  String?
+  client    Client?  @relation(fields: [clientId], references: [id])
+  bookingId String?
+  booking   Booking? @relation(fields: [bookingId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+// Codes promo créés dans l'admin (ex. NOEL10), saisis par la cliente à la réservation.
+model PromoCode {
+  id             String    @id @default(cuid())
+  code           String    @unique // en majuscules
+  note           String    @default("") // mémo interne (non affiché)
+  type           String    @default("percent") // percent | amount
+  percent        Int       @default(0)
+  amountCents    Int       @default(0)
+  capCents       Int       @default(0) // plafond pour un %, 0 = sans
+  minTotalCents  Int       @default(0) // montant minimum de la prestation
+  startsAt       DateTime? // valable à partir de (date de réservation)
+  endsAt         DateTime? // valable jusqu'au
+  maxUses        Int       @default(0) // 0 = illimité
+  onePerClient   Boolean   @default(true)
+  newClientsOnly Boolean   @default(false)
+  active         Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  bookings       Booking[]
+}
+
+// Réalisations (photos / vidéos) : galerie du site, filtres, photos des prestations.
+model Media {
+  id        String   @id @default(cuid())
+  type      String   // image | video
+  url       String   // grande image (webp) ou fichier vidéo
+  thumbUrl  String   @default("") // petite image (webp) ; pour une vidéo : son aperçu
+  width     Int      @default(0)
+  height    Int      @default(0)
+  caption   String   @default("")
+  captionEn String   @default("")
+  serviceId String?
+  service   Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  tags      Tag[]
+  featured  Boolean  @default(false) // mise en avant sur l'accueil
+  published Boolean  @default(true)
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([published, position])
+}
+
+// Styles des réalisations (French, Chrome, Strass…) : filtres de la galerie.
+model Tag {
+  id       String  @id @default(cuid())
+  name     String  @unique
+  nameEn   String  @default("")
+  position Int     @default(0)
+  media    Media[]
+}

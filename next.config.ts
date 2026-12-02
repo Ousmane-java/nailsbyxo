@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Classic dynamic rendering: the admin edits everything, pages read fresh data.
+  cacheComponents: false,
+  experimental: {
+    serverActions: { bodySizeLimit: "60mb" },
+  },
   turbopack: {
     rules: {
       "*.css": {

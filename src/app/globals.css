@@ -1,26 +1,178 @@
 @import "tailwindcss";
 
+/* Palette Nails by XO — tirée de son Instagram (logo crème, bordeaux, cerise, nude, or) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --cream: #f4ece3;
+  --ivory: #fbf7f2;
+  --nude: #e9cbc3;
+  --blush: #f3dcd6;
+  --bordeaux: #7b0f1f;
+  --cherry: #b0162e;
+  --gold: #b8925a;
+  --ink: #2a1d1d;
+  --soft: #7a6a66;
+  --line: #e6d6ca;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-cream: var(--cream);
+  --color-ivory: var(--ivory);
+  --color-nude: var(--nude);
+  --color-blush: var(--blush);
+  --color-bordeaux: var(--bordeaux);
+  --color-cherry: var(--cherry);
+  --color-gold: var(--gold);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --font-serif: var(--font-cormorant);
+  --font-script: var(--font-pinyon);
+  --font-sans: var(--font-jost);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  background: var(--cream);
+}
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-jost), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: var(--bordeaux);
+  color: var(--ivory);
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Typo */
+.font-display {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.font-signature {
+  font-family: var(--font-pinyon), cursive;
+}
+.eyebrow {
+  font-family: var(--font-jost), sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+/* Grain doux sur les sections */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Animations utilitaires */
+@keyframes floaty {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-10px) rotate(4deg); }
+}
+.floaty {
+  animation: floaty 6s ease-in-out infinite;
+}
+
+/* Éléments animés par GSAP : cachés avant l'animation (sans JS ou mouvement réduit : visibles) */
+.js [data-reveal] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] {
+    opacity: 1 !important;
+  }
+  .floaty {
+    animation: none;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Formulaires (site + admin) */
+.field {
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 0.7rem 0.95rem;
+  font-size: 0.95rem;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
+.field:focus {
+  border-color: var(--bordeaux);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bordeaux) 14%, transparent);
+}
+.label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.8rem 1.6rem;
+  font-size: 0.92rem;
+  letter-spacing: 0.04em;
+  transition: transform 0.25s, background 0.25s, color 0.25s, box-shadow 0.25s;
+  cursor: pointer;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--bordeaux);
+  color: var(--ivory);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--cherry);
+  box-shadow: 0 12px 30px -12px color-mix(in srgb, var(--cherry) 70%, transparent);
+}
+.btn-ghost {
+  border: 1px solid var(--bordeaux);
+  color: var(--bordeaux);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--bordeaux);
+  color: var(--ivory);
+}
+.btn-sm {
+  padding: 0.5rem 1rem;
+  font-size: 0.82rem;
+}
+.card {
+  border-radius: 24px;
+  background: var(--ivory);
+  border: 1px solid var(--line);
+}
+
+/* Pages légales */
+.legal ul { list-style: none; padding: 0; }
+.legal ul > li { position: relative; padding-left: 1.1rem; margin-top: 0.35rem; }
+.legal ul > li::before { content: "♥"; position: absolute; left: 0; top: 0.1em; font-size: 0.6rem; color: var(--cherry); }
+.legal a { color: var(--bordeaux); text-decoration: underline; text-underline-offset: 4px; }
+.legal strong { font-weight: 500; color: var(--ink); }
