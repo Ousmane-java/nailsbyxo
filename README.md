@@ -61,13 +61,22 @@ Variables nécessaires : voir `.env.example`.
 - **Mot de passe oublié** : lien sécurisé valable 1 heure.
 - Les relances et e-mails anniversaire s'arrêtent dès que la cliente reprend rendez-vous. Aucun e-mail n'est envoyé deux fois.
 
+## Paiement (Stripe)
+
+- `src/lib/stripe.ts` (API REST de Stripe, sans dépendance). Clés : `STRIPE_SECRET_KEY` (mode test aujourd'hui), `STRIPE_WEBHOOK_SECRET` (en ligne).
+- « Payer » crée la réservation et ouvre **directement** Stripe Checkout (acompte ou totalité). Retour : `/reservation/<token>/retour` vérifie le paiement auprès de Stripe ; le webhook `/api/stripe/webhook` le valide aussi si la cliente ferme l'onglet (les deux sont sans risque de double traitement).
+- Paiement abandonné : retour sur la réservation (« Paiement annulé »), bouton « Finaliser le paiement » → `/reservation/<token>/payer` rouvre Stripe.
+- Réservation non payée après 30 min : la tâche planifiée vérifie chez Stripe (payée → validée), sinon ferme la page de paiement et libère le créneau. Paiement arrivé après la libération : réservation réactivée si le créneau est libre, sinon **remboursement automatique** + e-mail.
+- Remboursements (`Booking.refundedCents`) : depuis la fiche réservation (« Rembourser… », total ou partiel, e-mail à la cliente) ; « Annuler (de ma part) » rembourse l'acompte (case cochée par défaut) ; annulation par la cliente après paiement total : seul l'acompte est gardé, le reste est remboursé automatiquement.
+- Sans `STRIPE_SECRET_KEY`, le paiement est simulé (développement).
+
 ## À brancher plus tard
 
 - `ANTHROPIC_API_KEY` : traduction anglaise automatique des textes de l'admin.
 
 | Quoi | Comment |
 |---|---|
-| **Stripe** | `STRIPE_SECRET_KEY` + Checkout dans `src/app/(site)/reservation/[token]/actions.ts` (aujourd'hui : paiement simulé). Le webhook appelle `markPaid()`. |
+| **Stripe en production** | Remplacer les clés de test par les clés live (`sk_live_…`). Dans Stripe → Développeurs → Webhooks : ajouter `https://<domaine>/api/stripe/webhook` avec les événements `checkout.session.completed` et `checkout.session.async_payment_succeeded`, puis copier la clé de signature dans `STRIPE_WEBHOOK_SECRET`. |
 | **Resend** | `RESEND_API_KEY` et `EMAIL_FROM` dans l'environnement : les e-mails partent automatiquement (déjà codé). |
 | **Envois planifiés** | `CRON_SECRET` + Vercel Cron toutes les heures sur `/api/cron`. |
 | **Variables Supabase sur Vercel** | Copier `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY` dans les variables d'environnement du projet Vercel. |

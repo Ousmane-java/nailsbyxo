@@ -50,8 +50,9 @@ function StepFace({ n, title, sub, state, hint }: { n: number; title: string; su
   );
 }
 
-export default async function BookingDetail({ params }: PageProps<"/admin/reservations/[id]">) {
-  const { id } = await params;
+export default async function BookingDetail({ params, searchParams }: PageProps<"/admin/reservations/[id]">) {
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
+  const error = typeof sp.erreur === "string" ? sp.erreur : "";
   const b = await db.booking.findUnique({
     where: { id },
     include: { client: true, service: true, emails: { orderBy: { createdAt: "desc" } } },
@@ -60,6 +61,10 @@ export default async function BookingDetail({ params }: PageProps<"/admin/reserv
   const act = bookingAction.bind(null, b.id);
   const options = JSON.parse(b.optionsJson) as { name: string; priceCents: number }[];
   const rest = b.totalCents - b.paidOnlineCents;
+  // Paiement Stripe remboursable (pi_… = paiement réel ; les paiements simulés ou sur place ne passent pas par Stripe)
+  const stripePaid = !!b.paymentRef?.startsWith("pi_");
+  const refundable = stripePaid ? Math.max(0, b.paidOnlineCents - b.refundedCents) : 0;
+  const stripeLink = stripePaid ? `https://dashboard.stripe.com/${process.env.STRIPE_SECRET_KEY?.startsWith("sk_test") ? "test/" : ""}payments/${b.paymentRef}` : "";
   const { date, time } = parisParts(b.startsAt);
   const [label, cls] = statusBadge(b);
   const thanks = b.emails.find((e) => e.kind === "THANKS");
@@ -75,6 +80,7 @@ export default async function BookingDetail({ params }: PageProps<"/admin/reserv
   return (
     <div className="max-w-5xl">
       <Link href="/admin/reservations" className="text-sm text-soft hover:text-bordeaux">← Réservations</Link>
+      {error && <p className="mt-3 rounded-2xl bg-blush px-5 py-3 text-sm text-bordeaux">{error}</p>}
 
       {/* En-tête */}
       <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
@@ -129,7 +135,7 @@ export default async function BookingDetail({ params }: PageProps<"/admin/reserv
           </Pop>
           <form action={act}>
             <input type="hidden" name="action" value="noshow" />
-            <Confirm message="Marquer la cliente absente ? Elle reçoit un e-mail (l'acompte reste acquis).">Absente</Confirm>
+            <Confirm message={`Marquer la cliente absente ? Elle reçoit un e-mail (${b.paymentMode === "FULL" ? "son paiement reste acquis" : "l'acompte reste acquis"}).`}>Absente</Confirm>
           </form>
           </>)}
           {b.client.phone && <a href={`tel:${b.client.phone}`} className="btn btn-ghost btn-sm">Appeler</a>}
@@ -141,9 +147,15 @@ export default async function BookingDetail({ params }: PageProps<"/admin/reserv
               <input type="time" name="time" defaultValue={time} step={300} className="field" />
               <Save className="w-full">Déplacer</Save>
             </form>
-            <form action={act} className="mt-4 border-t border-line pt-4">
+            <form action={act} className="mt-4 space-y-2 border-t border-line pt-4">
               <input type="hidden" name="action" value="cancel" />
-              <Confirm className="w-full text-left text-sm text-cherry" message="Annuler ce rendez-vous ? La cliente reçoit un e-mail indiquant que l'acompte lui sera remboursé.">
+              {refundable > 0 && (
+                <label className="flex cursor-pointer items-center gap-2 text-xs">
+                  <input type="checkbox" name="refund" defaultChecked className="accent-[var(--bordeaux)]" />
+                  Rembourser {euros(refundable)} sur sa carte (Stripe)
+                </label>
+              )}
+              <Confirm className="w-full text-left text-sm text-cherry" message={refundable > 0 ? "Annuler ce rendez-vous ? Si la case est cochée, la cliente est remboursée sur sa carte. Elle reçoit un e-mail." : "Annuler ce rendez-vous ? La cliente reçoit un e-mail indiquant que l'acompte lui sera remboursé."}>
                 Annuler le rendez-vous (de ma part)
               </Confirm>
             </form>
@@ -252,10 +264,33 @@ export default async function BookingDetail({ params }: PageProps<"/admin/reserv
               <div className="label">Paiement</div>
               <div>Total : <strong>{euros(b.totalCents)}</strong>{b.discountCents > 0 && <span className="text-cherry"> ({b.discountLabel.startsWith("Code promo ") ? "" : "cadeau "}-{euros(b.discountCents)} : {b.discountLabel})</span>}</div>
               <div>Mode : {b.paymentMode === "FULL" ? "totalité" : `acompte ${euros(b.depositCents)}`}</div>
-              <div>Payé en ligne : {euros(b.paidOnlineCents)} {b.paymentRef && <span className="text-xs text-soft">({b.paymentRef})</span>}</div>
+              <div>
+                Payé en ligne : {euros(b.paidOnlineCents)}{" "}
+                {stripeLink ? (
+                  <a href={stripeLink} target="_blank" rel="noreferrer" className="text-xs text-soft underline">voir dans Stripe ↗</a>
+                ) : (
+                  b.paymentRef && <span className="text-xs text-soft">({b.paymentRef})</span>
+                )}
+              </div>
+              {b.refundedCents > 0 && <div className="text-cherry">Remboursé sur la carte : {euros(b.refundedCents)}</div>}
+              {refundable > 0 && (
+                <Pop trigger={<span className="text-xs text-soft underline">Rembourser…</span>}>
+                  <form action={act} className="space-y-2">
+                    <input type="hidden" name="action" value="refund" />
+                    <label className="block">
+                      <span className="label">Montant à rembourser (€)</span>
+                      <input name="amount" defaultValue={(refundable / 100).toFixed(2).replace(".00", "")} className="field" />
+                    </label>
+                    <p className="text-xs text-soft">Maximum {euros(refundable)}. Le remboursement arrive sur sa carte sous 5 à 10 jours.</p>
+                    <Confirm className="btn btn-primary btn-sm w-full" message="Rembourser ce montant sur la carte de la cliente ? C'est définitif.">Rembourser</Confirm>
+                  </form>
+                </Pop>
+              )}
               {b.surchargeCents > 0 && <div>Majoration soirée : +{euros(b.surchargeCents)} (incluse)</div>}
               {b.lateFeeCents > 0 && <div className="text-cherry">Retard : +{euros(b.lateFeeCents)}</div>}
-              {b.status === "COMPLETED" ? (
+              {b.status === "CANCELLED" || b.status === "NO_SHOW" ? (
+                <div className="text-soft">Gardé : {euros(b.paidOnlineCents - b.refundedCents)}</div>
+              ) : b.status === "COMPLETED" ? (
                 <div>Encaissé sur place : {euros(b.paidOnSiteCents)}</div>
               ) : (
                 <div>Reste sur place : <strong className="text-bordeaux">{euros(rest + b.lateFeeCents)}</strong></div>

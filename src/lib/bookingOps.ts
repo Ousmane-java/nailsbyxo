@@ -4,8 +4,17 @@ import { T } from "./email/templates";
 import { getSetting } from "./settings";
 import { onBookingCompleted } from "./loyalty";
 import { reminderAt } from "./reminder";
+import { pickEn } from "./i18n";
+import { fillRule } from "./booking-rules";
 
 const withRel = { client: true, service: true } as const;
+
+/** Règles du salon (celles de l'admin), rédigées dans la langue de la cliente, pour l'e-mail de confirmation. */
+async function rulesFor(lang: string | undefined) {
+  const booking = await getSetting("booking");
+  const l = lang === "en" ? "en" : "fr";
+  return booking.rules.map((r) => `${pickEn(l, r.title, r.titleEn)} : ${fillRule(pickEn(l, r.text, r.textEn), booking, l)}`);
+}
 
 /**
  * Paiement reçu (Stripe plus tard, ou simulation en mode test).
@@ -49,7 +58,7 @@ export async function confirmBooking(bookingId: string) {
   await sendEmail({
     kind: "CONFIRMATION",
     to: updated.client.email,
-    ...T.bookingConfirmed(updated.client, updated, site, reminder),
+    ...T.bookingConfirmed(updated.client, updated, site, reminder, await rulesFor(updated.client.lang)),
     clientId: updated.clientId,
     bookingId,
     dedupeKey: `confirmation:${bookingId}`,
@@ -111,7 +120,7 @@ export async function resendConfirmation(bookingId: string) {
   const b = await db.booking.findUnique({ where: { id: bookingId }, include: withRel });
   if (!b || b.status !== "CONFIRMED") return null;
   const [site, mail] = await Promise.all([getSetting("site"), getSetting("email")]);
-  return sendEmail({ kind: "CONFIRMATION", to: b.client.email, ...T.bookingConfirmed(b.client, b, site, reminderAt(b.startsAt, b.confirmedAt ?? b.createdAt, mail)), clientId: b.clientId, bookingId });
+  return sendEmail({ kind: "CONFIRMATION", to: b.client.email, ...T.bookingConfirmed(b.client, b, site, reminderAt(b.startsAt, b.confirmedAt ?? b.createdAt, mail), await rulesFor(b.client.lang)), clientId: b.clientId, bookingId });
 }
 
 /** Pose terminée : clôture + carte fidélité + e-mail « merci + avis ». */

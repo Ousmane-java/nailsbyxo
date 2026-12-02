@@ -145,9 +145,10 @@ model Booking {
   promoCode       PromoCode? @relation(fields: [promoCodeId], references: [id])
   depositCents    Int
   paidOnlineCents Int       @default(0)
+  refundedCents   Int       @default(0) // remboursé sur la carte (Stripe)
   paidOnSiteCents Int       @default(0)
   lateFeeCents    Int       @default(0)
-  paymentRef      String?
+  paymentRef      String?   // Stripe : session de paiement (cs_…) puis paiement (pi_…)
   inspirationUrl  String?
   clientNote      String    @default("")
   adminNote       String    @default("")

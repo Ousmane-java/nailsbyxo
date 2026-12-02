@@ -11,7 +11,9 @@ import { translationEnabled } from "@/lib/translate";
 export default async function ReglagesPage() {
   const [admin, legal] = await Promise.all([requireAdmin(), getSetting("legal")]);
   const checks = [
-    ["Paiement en ligne (Stripe)", !!process.env.STRIPE_SECRET_KEY],
+    [`Paiement en ligne (Stripe${process.env.STRIPE_SECRET_KEY?.startsWith("sk_test") ? ", mode TEST" : ""})`, !!process.env.STRIPE_SECRET_KEY],
+    ["Confirmation des paiements par Stripe (STRIPE_WEBHOOK_SECRET)", !!process.env.STRIPE_WEBHOOK_SECRET],
+    ["Base de données et photos (Supabase)", !!(process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY)],
     ["Envoi des e-mails (Resend)", !!process.env.RESEND_API_KEY],
     ["Envois automatiques planifiés (CRON_SECRET)", !!process.env.CRON_SECRET],
     ["Traduction anglaise automatique (ANTHROPIC_API_KEY)", translationEnabled()],

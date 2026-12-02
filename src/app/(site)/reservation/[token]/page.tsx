@@ -7,7 +7,7 @@ import { getClient } from "@/lib/session";
 import { addDays, fmtDateTime, parisParts } from "@/lib/time";
 import Cherry from "@/components/site/Cherry";
 import { getLang } from "@/lib/i18n-server";
-import { lp, pickEn, tr } from "@/lib/i18n";
+import { LOCALE, lp, pickEn, tr } from "@/lib/i18n";
 import { cancelByClient } from "./actions";
 import { discountText } from "@/lib/booking-rules";
 
@@ -41,6 +41,26 @@ export default async function ReservationPage({ params, searchParams }: PageProp
 
   return (
     <div className="mx-auto max-w-3xl px-4 pb-24 pt-32 sm:pt-40">
+      {(sp.annule || sp.erreur) && b.status === "PENDING_PAYMENT" && (
+        <p className="mb-8 rounded-2xl bg-blush px-5 py-4 text-sm text-bordeaux">
+          {sp.annule
+            ? t("Paiement annulé : rien n'a été débité.", "Payment cancelled: nothing was charged.")
+            : t("La page de paiement n'a pas pu s'ouvrir.", "The payment page couldn't open.")}{" "}
+          {t("Ton créneau reste réservé jusqu'à", "Your slot is held until")}{" "}
+          {new Date(b.createdAt.getTime() + 30 * 60000).toLocaleTimeString(LOCALE[lang], { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" })}
+          {t(" : clique sur « Finaliser le paiement » pour réessayer.", ": click “Complete payment” to try again.")}
+        </p>
+      )}
+      {sp.attente && b.status === "PENDING_PAYMENT" && (
+        <p className="mb-8 rounded-2xl bg-cream px-5 py-4 text-sm">
+          {t("Ton paiement est en cours de confirmation par ta banque. Tu recevras un e-mail dès qu'il est validé ; rafraîchis cette page dans un instant.", "Your payment is being confirmed by your bank. You'll get an e-mail as soon as it's validated; refresh this page in a moment.")}
+        </p>
+      )}
+      {sp.rembourse && (
+        <p className="mb-8 rounded-2xl bg-blush px-5 py-4 text-sm text-bordeaux">
+          {t("Ton paiement est arrivé après la libération de ce créneau, qui a été repris entre-temps. Tu as été remboursée intégralement (sous 5 à 10 jours selon ta banque). Choisis un autre créneau 🤍", "Your payment arrived after this slot was released and taken by someone else. You've been fully refunded (5 to 10 days depending on your bank). Please pick another slot 🤍")}
+        </p>
+      )}
       {sp.merci && ["AWAITING", "CONFIRMED"].includes(b.status) && (
         <div data-reveal="blur" className="mb-10 text-center">
           <Cherry className="floaty mx-auto h-16 w-16" />
@@ -50,10 +70,13 @@ export default async function ReservationPage({ params, searchParams }: PageProp
           <div className="font-signature text-5xl text-bordeaux">{t("merci", "thank you")} {b.client.firstName}</div>
           <p className="mx-auto mt-4 max-w-md text-soft">
             {b.status === "AWAITING"
-              ? t(
-                  `Ta réservation est prise en compte et ton acompte est reçu. Je te confirme ton rendez-vous très vite par e-mail (${b.client.email}), avec l'adresse exacte.`,
-                  `Your booking is in and your deposit has been received. I'll confirm your appointment very soon by e-mail (${b.client.email}), with the exact address.`,
-                )
+              ? `${
+                  b.paidOnlineCents <= 0
+                    ? t("Ta réservation est prise en compte.", "Your booking is in.")
+                    : b.paymentMode === "FULL"
+                      ? t(`Ta réservation est prise en compte et ton paiement de ${eur(b.paidOnlineCents)} est bien reçu : tout est réglé.`, `Your booking is in and your payment of ${eur(b.paidOnlineCents)} has been received: you're all paid.`)
+                      : t(`Ta réservation est prise en compte et ton acompte de ${eur(b.paidOnlineCents)} est bien reçu.`, `Your booking is in and your ${eur(b.paidOnlineCents)} deposit has been received.`)
+                } ${t(`Je te confirme ton rendez-vous très vite par e-mail (${b.client.email}), avec l'adresse exacte.`, `I'll confirm your appointment very soon by e-mail (${b.client.email}), with the exact address.`)}`
               : t(`L'e-mail de confirmation vient de partir à ${b.client.email}.`, `The confirmation e-mail has just been sent to ${b.client.email}.`)}
           </p>
         </div>
@@ -96,7 +119,8 @@ export default async function ReservationPage({ params, searchParams }: PageProp
 
         <div className="flex flex-wrap gap-3 border-t border-line px-8 py-6">
           {b.status === "PENDING_PAYMENT" && (
-            <Link href={l(`/reservation/${token}/paiement`)} className="btn btn-primary">{t("Finaliser le paiement", "Complete payment")}</Link>
+            // Lien classique (pas de préchargement) : ouvre directement la page de paiement Stripe
+            <a href={l(`/reservation/${token}/payer`)} className="btn btn-primary">{t("Finaliser le paiement", "Complete payment")}</a>
           )}
           {showConfirm && (
             <Link href={l(`/reservation/${token}/confirmer`)} className="btn btn-primary">{t("Je confirme ma venue", "I confirm I'm coming")}</Link>
@@ -141,7 +165,20 @@ export default async function ReservationPage({ params, searchParams }: PageProp
       {["AWAITING", "CONFIRMED"].includes(b.status) && upcoming && (
         <details className="mt-10 text-sm text-soft">
           <summary className="cursor-pointer underline underline-offset-4">{t("Annuler mon rendez-vous", "Cancel my appointment")}</summary>
-          <p className="mt-3">{t("L'acompte n'est pas remboursable, sauf en cas d'annulation de ma part.", "The deposit is non-refundable, unless I cancel.")}</p>
+          <p className="mt-3">
+            {(() => {
+              // Ce que la cliente garde ou récupère si elle annule (règle : seul l'acompte reste acquis)
+              const paid = b.paidOnlineCents - b.refundedCents;
+              const back = b.paymentMode === "FULL" ? Math.max(0, paid - b.depositCents) : 0;
+              if (paid <= 0) return t("Ton créneau sera libéré pour une autre cliente.", "Your slot will be released for someone else.");
+              if (back > 0)
+                return t(
+                  `L'acompte (${eur(paid - back)}) reste acquis. Le reste, ${eur(back)}, est remboursé automatiquement sur ta carte.`,
+                  `The deposit (${eur(paid - back)}) is kept. The rest, ${eur(back)}, is refunded to your card automatically.`,
+                );
+              return t(`L'acompte (${eur(paid)}) n'est pas remboursable, sauf en cas d'annulation de ma part.`, `The deposit (${eur(paid)}) is non-refundable, unless I cancel.`);
+            })()}
+          </p>
           <form action={cancelByClient.bind(null, token)} className="mt-3">
             <button className="btn btn-ghost btn-sm">{t("Oui, j'annule", "Yes, cancel")}</button>
           </form>

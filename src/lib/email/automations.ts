@@ -1,4 +1,5 @@
 import { db } from "../db";
+import { settleCheckout } from "../stripe";
 import { euros } from "../money";
 import { getSetting } from "../settings";
 import { addDays, diffDays, parisParts, parisToUtc, todayParis, toMinutes } from "../time";
@@ -23,12 +24,25 @@ export async function runAutomations(now = new Date()) {
   };
   const today = todayParis();
 
-  // 0. Libère les créneaux non payés depuis plus de 30 min
-  const expired = await db.booking.updateMany({
+  // 0. Libère les créneaux non payés depuis plus de 30 min.
+  //    Avec Stripe : si la cliente a finalement payé, la réservation est validée ; sinon sa page de paiement est fermée.
+  const stale = await db.booking.findMany({
     where: { status: "PENDING_PAYMENT", createdAt: { lt: new Date(now.getTime() - 30 * 60000) } },
-    data: { status: "CANCELLED", cancelledAt: now, cancelledBy: "SYSTEM" },
+    select: { id: true, paymentRef: true },
   });
-  if (expired.count) counts["Réservations non payées libérées"] = expired.count;
+  let released = 0;
+  for (const b of stale) {
+    if (b.paymentRef?.startsWith("cs_")) {
+      const paid = await settleCheckout(b.paymentRef).catch(() => false);
+      if (paid) {
+        counts["Paiements Stripe rattrapés"] = (counts["Paiements Stripe rattrapés"] ?? 0) + 1;
+        continue;
+      }
+    }
+    const r = await db.booking.updateMany({ where: { id: b.id, status: "PENDING_PAYMENT" }, data: { status: "CANCELLED", cancelledAt: now, cancelledBy: "SYSTEM" } });
+    released += r.count;
+  }
+  if (released) counts["Réservations non payées libérées"] = released;
 
   // 1. Rappels « Je confirme ma venue » à l'heure calculée (jamais la nuit), puis relance si pas de réponse
   const upcoming = await db.booking.findMany({

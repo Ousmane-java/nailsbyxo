@@ -15,7 +15,8 @@ export default async function Dashboard() {
     db.booking.findMany({ where: { startsAt: { gte: dayStart, lt: dayEnd }, status: { in: ["AWAITING", "CONFIRMED", "COMPLETED", "NO_SHOW"] } }, include: { client: true, service: true }, orderBy: { startsAt: "asc" } }),
     db.booking.count({ where: { status: { in: ["AWAITING", "CONFIRMED"] }, startsAt: { gt: now } } }),
     db.booking.findMany({ where: { status: "COMPLETED", startsAt: { gte: monthStart } }, select: { totalCents: true, lateFeeCents: true } }),
-    db.booking.aggregate({ where: { status: { in: ["AWAITING", "CONFIRMED", "COMPLETED", "NO_SHOW"] }, createdAt: { gte: monthStart } }, _sum: { paidOnlineCents: true } }),
+    // Encaissé en ligne ce mois : tous les paiements reçus (acomptes gardés après annulation compris), moins les remboursements
+    db.booking.aggregate({ where: { paidOnlineCents: { gt: 0 }, createdAt: { gte: monthStart } }, _sum: { paidOnlineCents: true, refundedCents: true } }),
     db.client.count({ where: { marketingOptIn: true } }),
     db.client.count({ where: { passwordHash: { not: null } } }),
     db.client.count(),
@@ -31,7 +32,7 @@ export default async function Dashboard() {
 
   const stats = [
     ["CA du mois (terminés)", euros(revenue)],
-    ["Encaissé en ligne ce mois", euros(monthOnline._sum.paidOnlineCents ?? 0)],
+    ["Encaissé en ligne ce mois", euros((monthOnline._sum.paidOnlineCents ?? 0) - (monthOnline._sum.refundedCents ?? 0))],
     ["RDV à venir", String(upcoming)],
     ["Taux d'absence", finished ? `${Math.round((noShows / finished) * 100)} %` : "—"],
     ["Clientes", String(clients)],

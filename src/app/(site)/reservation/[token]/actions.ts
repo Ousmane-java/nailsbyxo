@@ -1,24 +1,9 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
-import { cancelBooking, confirmVenue as confirmVenueOp, markPaid } from "@/lib/bookingOps";
-import { getLang } from "@/lib/i18n-server";
-import { lp } from "@/lib/i18n";
-
-// Paiement simulé (mode test). Avec Stripe : redirection vers Stripe Checkout,
-// puis le webhook appelle markPaid() — le reste du parcours ne change pas.
-export async function simulatePayment(token: string) {
-  const lang = await getLang();
-  const b = await db.booking.findUnique({ where: { token } });
-  if (!b) redirect(lp(lang, "/reserver"));
-  if (b.status === "PENDING_PAYMENT") {
-    const due = b.paymentMode === "FULL" ? b.totalCents : b.depositCents;
-    await markPaid(b.id, due, `TEST-${Date.now()}`);
-  }
-  redirect(lp(lang, `/reservation/${token}?merci=1`));
-}
+import { cancelBooking, confirmVenue as confirmVenueOp } from "@/lib/bookingOps";
+import { refundPayment, stripeEnabled } from "@/lib/stripe";
 
 export async function confirmVenue(token: string) {
   const b = await db.booking.findUnique({ where: { token } });
@@ -28,6 +13,13 @@ export async function confirmVenue(token: string) {
 
 export async function cancelByClient(token: string) {
   const b = await db.booking.findUnique({ where: { token } });
-  if (b && b.startsAt > new Date()) await cancelBooking(b.id, "CLIENT");
+  if (b && b.startsAt > new Date() && !["CANCELLED", "COMPLETED"].includes(b.status)) {
+    // Totalité payée par carte : seul l'acompte reste acquis (règles du salon), le reste est remboursé tout de suite.
+    const extra = b.paidOnlineCents - b.refundedCents - b.depositCents;
+    if (b.paymentMode === "FULL" && extra > 0 && b.paymentRef?.startsWith("pi_") && stripeEnabled()) {
+      await refundPayment(b.id, b.paymentRef, extra, "Annulation par la cliente : part au-delà de l'acompte").catch((e) => console.error("Stripe :", e));
+    }
+    await cancelBooking(b.id, "CLIENT");
+  }
   revalidatePath(`/reservation/${token}`);
 }

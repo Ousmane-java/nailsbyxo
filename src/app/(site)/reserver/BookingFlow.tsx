@@ -203,7 +203,9 @@ export default function BookingFlow(props: {
         if (res.slot) setStep(1);
         return;
       }
-      router.push(lnk(due > 0 ? `/reservation/${res.token}/paiement` : `/reservation/${res.token}?merci=1`));
+      // Page de paiement Stripe (hors du site) ou page « réservation reçue »
+      if (/^https?:/.test(res.payUrl)) window.location.assign(res.payUrl);
+      else router.push(res.payUrl);
     });
   }
 

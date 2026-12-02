@@ -88,6 +88,22 @@ export async function changePassword(_: Msg, fd: FormData): Promise<Msg> {
 }
 
 // ---------- Réservations
+/** Rembourse sur la carte (Stripe). Renvoie un message d'erreur, ou null si tout va bien. */
+async function refundBooking(id: string, amountCents?: number, notify?: "manual"): Promise<string | null> {
+  const { refundPayment, stripeEnabled } = await import("@/lib/stripe");
+  const b = await db.booking.findUnique({ where: { id } });
+  if (!b?.paymentRef?.startsWith("pi_") || !stripeEnabled()) return "Ce paiement n'est pas passé par Stripe : rembourse la cliente directement.";
+  const max = b.paidOnlineCents - b.refundedCents;
+  const amount = amountCents ?? max;
+  if (amount <= 0 || amount > max) return `Montant invalide (maximum ${euros(max)}).`;
+  try {
+    await refundPayment(id, b.paymentRef, amount, "Remboursement depuis l'admin", notify);
+    return null;
+  } catch (e) {
+    return e instanceof Error ? `Stripe : ${e.message}` : "Remboursement impossible";
+  }
+}
+
 export async function bookingAction(id: string, fd: FormData) {
   await requireAdmin();
   const action = s(fd, "action");
@@ -123,8 +139,20 @@ export async function bookingAction(id: string, fd: FormData) {
       await markNoShow(id);
       break;
     case "cancel":
+      // Annulation de ma part : l'acompte est rendu (case cochée par défaut si payé par Stripe)
+      if (fd.get("refund") === "on") {
+        const err = await refundBooking(id);
+        if (err) redirect(`/admin/reservations/${id}?erreur=${encodeURIComponent(err)}`);
+      }
       await cancelBooking(id, "ADMIN");
-      break;
+      done("/admin");
+      redirect(`/admin/reservations/${id}`);
+    case "refund": {
+      const err = await refundBooking(id, toCents(fd.get("amount")), "manual"); // la cliente reçoit l'e-mail « remboursement »
+      done("/admin");
+      // Adresse propre : un ancien message d'erreur ne doit pas rester affiché
+      redirect(`/admin/reservations/${id}${err ? `?erreur=${encodeURIComponent(err)}` : ""}`);
+    }
     case "note":
       await db.booking.update({ where: { id }, data: { adminNote: s(fd, "adminNote") } });
       break;

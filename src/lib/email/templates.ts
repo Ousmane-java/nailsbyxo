@@ -14,6 +14,9 @@ type BookingLite = {
   discountLabel: string;
   optionsJson: string;
   service: { name: string; nameEn?: string };
+  paymentMode?: string; // DEPOSIT | FULL
+  depositCents?: number;
+  refundedCents?: number;
 };
 
 // Langue des e-mails clientes : celle de leur dernière réservation / inscription. L'admin reste en français.
@@ -27,6 +30,34 @@ const confirmUrl = (b: { token: string }, lang: Lang) => `${base(lang)}/reservat
 const bookUrl = (lang: Lang) => `${base(lang)}/reserver`;
 const strong = (s: string) => `<strong style="font-weight:500">${s}</strong>`;
 const when = (d: Date, lang: Lang) => esc(fmtDateTime(d, lang));
+
+/** « ton acompte de 20 € est bien reçu » / « ton paiement de 45 € est bien reçu » / rien payé (cadeau). */
+function paidSentence(b: BookingLite, lang: Lang) {
+  const en = lang === "en";
+  const amount = euros(b.paidOnlineCents, lang);
+  if (b.paidOnlineCents <= 0) return en ? "Thank you! Your booking is in." : "Merci ! Ta réservation est prise en compte.";
+  if (b.paymentMode === "FULL") return en ? `Thank you! Your booking is in and your payment of ${amount} has been received: you're all paid.` : `Merci ! Ta réservation est prise en compte et ton paiement de ${amount} est bien reçu : tout est réglé.`;
+  return en ? `Thank you! Your booking is in and your ${amount} deposit has been received.` : `Merci ! Ta réservation est prise en compte et ton acompte de ${amount} est bien reçu.`;
+}
+
+/** Ce que la cliente garde ou récupère quand le rendez-vous est annulé (ou manqué). */
+function moneyAfterCancel(b: BookingLite, by: "CLIENT" | "ADMIN" | "NO_SHOW", lang: Lang) {
+  const en = lang === "en";
+  const eur = (c: number) => euros(c, lang);
+  const paid = b.paidOnlineCents;
+  const refunded = b.refundedCents ?? 0;
+  if (paid <= 0) return "";
+  const delay = en ? "it usually shows on your account within 5 to 10 days, depending on your bank" : "il apparaît en général sous 5 à 10 jours, selon ta banque";
+  if (by === "ADMIN") {
+    if (refunded > 0) return p(en ? `I've refunded ${strong(eur(refunded))} to your card: ${delay}.` : `Je t'ai remboursé ${strong(eur(refunded))} sur ta carte : ${delay}.`);
+    return p(en ? `Your payment of ${eur(paid)} will be refunded to you.` : `Ton paiement de ${eur(paid)} te sera remboursé.`);
+  }
+  const kept = paid - refunded;
+  const keptText = b.paymentMode === "FULL" && by === "NO_SHOW"
+    ? (en ? `As stated in the studio policies, your payment of ${eur(kept)} is kept.` : `Comme indiqué dans les règles du salon, ton paiement de ${eur(kept)} reste acquis.`)
+    : (en ? `As stated in the studio policies, the deposit (${eur(kept)}) is kept.` : `Comme indiqué dans les règles du salon, l'acompte (${eur(kept)}) reste acquis.`);
+  return p(keptText + (refunded > 0 ? (en ? ` The rest, ${strong(eur(refunded))}, has been refunded to your card: ${delay}.` : ` Le reste, ${strong(eur(refunded))}, t'a été remboursé sur ta carte : ${delay}.`) : ""));
+}
 
 function recap(b: BookingLite, lang: Lang = "fr", address?: string) {
   const en = lang === "en";
@@ -72,7 +103,7 @@ export const T = {
         title: en ? "Booking received" : "Réservation bien reçue",
         body:
           hello(c, lang) +
-          p(en ? "Thank you! Your booking is in and your deposit has been received." : "Merci ! Ta réservation est prise en compte et ton acompte est bien reçu.") +
+          p(paidSentence(b, lang)) +
           p(
             en
               ? `I'm checking my schedule and ${strong("will confirm your appointment very soon")} by e-mail, with the exact address and all the practical info.`
@@ -85,7 +116,8 @@ export const T = {
   },
 
   /** Envoyé quand l'admin confirme : adresse exacte, accès, rappel des règles, prochain e-mail. */
-  bookingConfirmed(c: ClientLite, b: BookingLite, site: SiteLite, reminderAtDate?: Date | null) {
+  /** rules : règles du salon déjà rédigées dans la langue de la cliente (« Retards : 10 min… »). */
+  bookingConfirmed(c: ClientLite, b: BookingLite, site: SiteLite, reminderAtDate?: Date | null, rules: string[] = []) {
     const lang = langOf(c);
     const en = lang === "en";
     return {
@@ -103,11 +135,7 @@ export const T = {
           ) +
           recap(b, lang) +
           practical(b, site, lang) +
-          p(
-            en
-              ? `${strong("Good to know")}<br>· 10 min late = +€5, 15 min = +€10, from 20 min the appointment is cancelled.<br>· Please come alone: guests are not allowed.<br>· The deposit is non-refundable, unless I cancel.`
-              : `${strong("Bon à savoir")}<br>· 10 min de retard = +5 €, 15 min = +10 €, à partir de 20 min le rendez-vous est annulé.<br>· Les accompagnateurs ne sont pas acceptés.<br>· L'acompte n'est pas remboursable, sauf annulation de ma part.`,
-          ) +
+          (rules.length ? p(`${strong(en ? "Good to know" : "Bon à savoir")}<br>${rules.map((r) => `· ${esc(r)}`).join("<br>")}`) : "") +
           (reminderAtDate
             ? p(
                 en
@@ -174,10 +202,36 @@ export const T = {
         body:
           hello(c, lang) +
           p(en ? `Your appointment on ${when(b.startsAt, lang)} has been cancelled.` : `Ton rendez-vous du ${when(b.startsAt, lang)} est bien annulé.`) +
-          (by === "ADMIN"
-            ? p(en ? "The cancellation came from me, I'm so sorry 🤍 Your deposit will be refunded." : "L'annulation vient de moi, je suis désolée 🤍 Ton acompte te sera remboursé.")
-            : p(en ? "As stated in the studio policies, the deposit is kept." : "Comme indiqué dans les règles du salon, l'acompte reste acquis.")) +
+          (by === "ADMIN" ? p(en ? "The cancellation came from me, I'm so sorry 🤍" : "L'annulation vient de moi, je suis désolée 🤍") : "") +
+          moneyAfterCancel(b, by, lang) +
           button(en ? "Choose a new slot" : "Choisir un nouveau créneau", bookUrl(lang)),
+      }),
+    };
+  },
+
+  /** Remboursement sur la carte : paiement arrivé trop tard (late) ou remboursement fait depuis l'admin (manual). */
+  refunded(c: ClientLite, b: BookingLite, amountCents: number, reason: "late" | "manual") {
+    const lang = langOf(c);
+    const en = lang === "en";
+    const amount = euros(amountCents, lang);
+    const delay = en ? "It usually shows on your account within 5 to 10 days, depending on your bank." : "Il apparaît en général sous 5 à 10 jours, selon ta banque.";
+    return {
+      subject: en ? `Refund of ${amount}` : `Remboursement de ${amount}`,
+      html: layout({
+        lang,
+        preheader: en ? `${amount} refunded to your card` : `${amount} remboursés sur ta carte`,
+        title: en ? "Refund on its way" : "Remboursement effectué",
+        body:
+          hello(c, lang) +
+          (reason === "late"
+            ? p(
+                en
+                  ? `Your payment for ${strong(when(b.startsAt, lang))} arrived after the slot was released, and someone else booked it in the meantime. I'm so sorry 🤍 I've refunded you in full: ${strong(amount)}.`
+                  : `Ton paiement pour le ${strong(when(b.startsAt, lang))} est arrivé après la libération du créneau, qui a été repris entre-temps. Je suis désolée 🤍 Je t'ai remboursé intégralement : ${strong(amount)}.`,
+              )
+            : p(en ? `I've refunded ${strong(amount)} to your card for your appointment on ${when(b.startsAt, lang)}.` : `Je t'ai remboursé ${strong(amount)} sur ta carte pour ton rendez-vous du ${when(b.startsAt, lang)}.`)) +
+          p(delay) +
+          (reason === "late" ? button(en ? "Choose another slot" : "Choisir un autre créneau", bookUrl(lang)) : button(en ? "View my appointment" : "Voir mon rendez-vous", manage(b, lang))),
       }),
     };
   },
@@ -198,11 +252,8 @@ export const T = {
               ? `I was expecting you for your appointment on ${when(b.startsAt, lang)}, but you couldn't make it.`
               : `Je t'attendais pour ton rendez-vous du ${when(b.startsAt, lang)}, mais tu n'as pas pu venir.`,
           ) +
-          p(
-            en
-              ? "As stated in the studio policies, the deposit is kept. I hope everything is okay, and I'd love to see you again whenever you like."
-              : "Comme indiqué dans les règles du salon, l'acompte reste acquis. J'espère que tout va bien, et je serai ravie de te retrouver quand tu veux.",
-          ) +
+          moneyAfterCancel(b, "NO_SHOW", lang) +
+          p(en ? "I hope everything is okay, and I'd love to see you again whenever you like." : "J'espère que tout va bien, et je serai ravie de te retrouver quand tu veux.") +
           button(en ? "Choose a new slot" : "Choisir un nouveau créneau", bookUrl(lang)),
       }),
     };
@@ -410,7 +461,11 @@ export const T = {
         preheader: `${b.service.name} · ${fmtDateTime(b.startsAt)}`,
         title: "Nouvelle réservation",
         body:
-          p(`<strong style="font-weight:500">${esc(clientName)}</strong> vient de réserver et a payé son acompte. Confirme le rendez-vous pour lui envoyer l'adresse exacte.`) +
+          p(
+            `<strong style="font-weight:500">${esc(clientName)}</strong> vient de réserver et ${
+              b.paidOnlineCents <= 0 ? "n'a rien eu à payer (cadeau)" : b.paymentMode === "FULL" ? `a payé la totalité (${euros(b.paidOnlineCents)})` : `a payé son acompte (${euros(b.paidOnlineCents)})`
+            }. Confirme le rendez-vous pour lui envoyer l'adresse exacte.`,
+          ) +
           recap(b) +
           (b.id ? button("Confirmer le rendez-vous", `${SITE_URL}/admin/reservations/${b.id}`) : ""),
       }),

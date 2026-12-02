@@ -11,11 +11,15 @@ const b = {
   discountLabel: "",
   optionsJson: JSON.stringify([{ name: "Strass" }]),
   service: { name: "Pose Nail Art Niveau 2" },
+  paymentMode: "DEPOSIT",
+  depositCents: 1000,
+  refundedCents: 0,
 };
+const rules = ["Acompte : Un acompte de 50 % est demandé pour réserver. Il est déduit du prix final.", "Retards : 10 min de retard : +5 €. 15 min : +10 €."];
 
 export const SAMPLES: Record<string, { label: string; render: () => { subject: string; html: string } }> = {
   recue: { label: "Réservation reçue", render: () => T.bookingReceived(c, b) },
-  confirmation: { label: "Confirmation (adresse)", render: () => T.bookingConfirmed(c, b, { privateAddress: "12 rue Exemple, 69009 Lyon", areaLabel: "La Duchère, Lyon 9", accessInfo: "Bâtiment B, 3e étage, code 1234", instagram: "nailsbyxo69" }, new Date(Date.now() + 2 * 86400000)) },
+  confirmation: { label: "Confirmation (adresse)", render: () => T.bookingConfirmed(c, b, { privateAddress: "12 rue Exemple, 69009 Lyon", areaLabel: "La Duchère, Lyon 9", accessInfo: "Bâtiment B, 3e étage, code 1234", instagram: "nailsbyxo69" }, new Date(Date.now() + 2 * 86400000), rules) },
   rappel: { label: "Rappel + confirmer", render: () => T.reminder(c, b, "La Duchère, Lyon 9") },
   nudge: { label: "Relance confirmation", render: () => T.confirmNudge(c, b) },
   merci: { label: "Merci + avis", render: () => T.thanks(c, "https://g.page/r/exemple") },
@@ -29,5 +33,8 @@ export const SAMPLES: Record<string, { label: string; render: () => { subject: s
   profil: { label: "Compléter le profil", render: () => T.profileNudge(c) },
   motdepasse: { label: "Mot de passe oublié", render: () => T.passwordReset(c, "https://exemple") },
   absence: { label: "Absence", render: () => T.noShow(c, b) },
-  annulation: { label: "Annulation", render: () => T.cancelled(c, b, "CLIENT") },
+  annulation: { label: "Annulation (par la cliente)", render: () => T.cancelled(c, b, "CLIENT") },
+  annulationAdmin: { label: "Annulation (de ma part, remboursée)", render: () => T.cancelled(c, { ...b, refundedCents: 1000 }, "ADMIN") },
+  remboursement: { label: "Remboursement", render: () => T.refunded(c, b, 1000, "manual") },
+  remboursementRetard: { label: "Remboursement (paiement trop tard)", render: () => T.refunded(c, b, 1000, "late") },
 };

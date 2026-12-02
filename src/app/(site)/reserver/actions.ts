@@ -10,7 +10,8 @@ import { activateAccount, findOrCreateClient, grantMarketing, normEmail } from "
 import { getSetting } from "@/lib/settings";
 import { markPaid } from "@/lib/bookingOps";
 import { getLang } from "@/lib/i18n-server";
-import { tr } from "@/lib/i18n";
+import { lp, tr } from "@/lib/i18n";
+import { paymentUrl } from "@/lib/stripe";
 import { promoErrorText } from "@/lib/promo";
 import { euros } from "@/lib/money";
 
@@ -37,7 +38,7 @@ const schema = z.object({
 
 export type BookingInput = z.input<typeof schema>;
 
-export async function createBooking(input: BookingInput): Promise<{ ok: true; token: string } | { ok: false; error: string; slot?: boolean }> {
+export async function createBooking(input: BookingInput): Promise<{ ok: true; token: string; payUrl: string } | { ok: false; error: string; slot?: boolean }> {
   const lang = await getLang();
   const t = tr(lang);
   const parsed = schema.safeParse(input);
@@ -124,5 +125,15 @@ export async function createBooking(input: BookingInput): Promise<{ ok: true; to
   const due = d.paymentMode === "FULL" ? quote.total : quote.deposit;
   if (due === 0) await markPaid(booking.id, 0, "GIFT");
 
-  return { ok: true, token: booking.token };
+  // « Payer » mène directement à la page de paiement Stripe
+  let payUrl = lp(lang, `/reservation/${booking.token}?merci=1`);
+  if (due > 0) {
+    try {
+      payUrl = await paymentUrl(booking.token, lang);
+    } catch (e) {
+      console.error("Stripe :", e);
+      payUrl = lp(lang, `/reservation/${booking.token}?erreur=paiement`);
+    }
+  }
+  return { ok: true, token: booking.token, payUrl };
 }
