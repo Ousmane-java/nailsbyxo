@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["lhr1"],
+  "schedules": {
+    "envois-automatiques": {
+      "schedule": "0 * * * *",
+      "timezone": "Europe/Paris",
+      "path": "/api/cron",
+      "requestMethod": "GET"
+    }
+  }
+}
