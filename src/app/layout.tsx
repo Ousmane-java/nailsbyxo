@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { Cormorant_Garamond, Jost, Pinyon_Script } from "next/font/google";
 import "./globals.css";
+import { headers } from "next/headers";
 import { getLang } from "@/lib/i18n-server";
 
 const cormorant = Cormorant_Garamond({
@@ -13,9 +13,6 @@ const cormorant = Cormorant_Garamond({
 const pinyon = Pinyon_Script({ variable: "--font-pinyon", subsets: ["latin"], weight: "400" });
 const jost = Jost({ variable: "--font-jost", subsets: ["latin"], weight: ["300", "400", "500"] });
 
-// "js" : les éléments [data-reveal] ne sont cachés que si le JS tourne.
-// data-intro : le rideau d'intro ne s'affiche qu'une fois par visite, sur l'accueil.
-const INIT_SCRIPT = `(function(){var d=document.documentElement;d.classList.add('js');try{if((location.pathname==='/'||location.pathname==='/en')&&!sessionStorage.getItem('xo-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.dataset.intro='1';sessionStorage.setItem('xo-intro','1')}}catch(e){}})()`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const en = (await getLang()) === "en";
@@ -29,13 +26,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const lang = await getLang();
+  // Rideau d'intro : décidé par le proxy (1re ouverture de l'accueil dans la visite)
+  const intro = (await headers()).get("x-intro") === "1";
   return (
-    <html lang={lang} suppressHydrationWarning className={`${cormorant.variable} ${pinyon.variable} ${jost.variable} h-full`}>
+    <html lang={lang} data-intro={intro ? "1" : undefined} suppressHydrationWarning className={`${cormorant.variable} ${pinyon.variable} ${jost.variable} h-full`}>
       <body className="min-h-full flex flex-col">
-        {/* Script de démarrage (classe « js », rideau d'intro) : exécuté avant l'affichage, sans alerte de React */}
-        <Script id="xo-init" strategy="beforeInteractive">
-          {INIT_SCRIPT}
-        </Script>
         {children}
       </body>
     </html>

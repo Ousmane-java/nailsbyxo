@@ -9,6 +9,10 @@ export default function Intro() {
 
   useEffect(() => {
     if (document.documentElement.dataset.intro !== "1" || !root.current) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      delete document.documentElement.dataset.intro;
+      return;
+    }
     const el = root.current;
     const tl = gsap.timeline({
       onComplete: () => {
@@ -30,7 +34,7 @@ export default function Intro() {
     <div
       ref={root}
       aria-hidden
-      className="fixed inset-0 z-[100] hidden items-center justify-center bg-cream [html[data-intro='1']_&]:flex"
+      className="intro-curtain fixed inset-0 z-[100] hidden items-center justify-center bg-cream [html[data-intro='1']_&]:flex"
     >
       <div className="intro-inner text-center">
         <div className="font-display text-xl tracking-[0.55em] text-bordeaux sm:text-2xl">

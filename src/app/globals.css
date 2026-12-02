@@ -91,13 +91,19 @@ html.lenis body {
   animation: floaty 6s ease-in-out infinite;
 }
 
-/* Éléments animés par GSAP : cachés avant l'animation (sans JS ou mouvement réduit : visibles) */
-.js [data-reveal] {
-  opacity: 0;
+/* Éléments animés par GSAP : cachés avant l'animation (sans JavaScript ou mouvement réduit : visibles) */
+@media (scripting: enabled) {
+  [data-reveal] {
+    opacity: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .js [data-reveal] {
+  [data-reveal] {
     opacity: 1 !important;
+  }
+  /* Pas de rideau d'intro en mouvement réduit */
+  html[data-intro="1"] .intro-curtain {
+    display: none !important;
   }
   .floaty {
     animation: none;
