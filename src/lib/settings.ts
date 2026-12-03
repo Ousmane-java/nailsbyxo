@@ -225,6 +225,47 @@ export const DEFAULTS = {
   announcements: {
     items: [] as Announcement[],
   },
+  // Questions fréquentes (page Prestations & tarifs). {acompte} = l'acompte réglé dans Planning.
+  faq: {
+    items: [
+      {
+        q: "Comment réserver et payer ?",
+        a: "Directement sur le site : tu choisis ta prestation et ton créneau, puis tu règles l'acompte ({acompte}) ou la totalité par carte, en ligne et en toute sécurité.",
+        qEn: "How do I book and pay?",
+        aEn: "Right here on the website: pick your service and time slot, then pay the deposit ({acompte}) or the full amount by card, online and securely.",
+      },
+      {
+        q: "L'acompte est-il remboursable ?",
+        a: "Il est déduit du prix final. Il n'est pas remboursable, sauf si c'est moi qui annule le rendez-vous.",
+        qEn: "Is the deposit refundable?",
+        aEn: "It is deducted from the final price. It is non-refundable, unless I cancel the appointment.",
+      },
+      {
+        q: "Combien de temps dure un rendez-vous ?",
+        a: "La durée est indiquée sous chaque prestation, options comprises au moment de réserver.",
+        qEn: "How long does an appointment take?",
+        aEn: "The duration is shown under each service, and includes any options when you book.",
+      },
+      {
+        q: "J'ai déjà une pose, que faire ?",
+        a: "Ajoute une dépose à ta réservation (catégorie « Dépose ») pour que le temps soit prévu.",
+        qEn: "I already have a set on, what should I do?",
+        aEn: "Add a removal to your booking (\"Removal\" category) so the time is planned.",
+      },
+      {
+        q: "Où se trouve le salon ?",
+        a: "À la Duchère, Lyon 9. L'adresse exacte t'est envoyée avec la confirmation de ton rendez-vous.",
+        qEn: "Where is the studio?",
+        aEn: "In La Duchère, Lyon 9. The exact address is sent with your booking confirmation.",
+      },
+      {
+        q: "Faites-vous la pédicure ?",
+        a: "Non, je m'occupe uniquement des mains.",
+        qEn: "Do you do pedicures?",
+        aEn: "No, I only do hands.",
+      },
+    ] as { q: string; a: string; qEn?: string; aEn?: string }[],
+  },
   // Photo choisie à la main pour chaque catégorie (cartes de l'accueil). Vide = photo automatique.
   categoryPhotos: {
     byId: {} as Record<string, string>,

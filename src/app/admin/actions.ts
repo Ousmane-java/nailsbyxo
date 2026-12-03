@@ -444,6 +444,21 @@ export async function saveRules(fd: FormData) {
 }
 
 
+export async function saveFaq(fd: FormData) {
+  await requireAdmin();
+  const qs = fd.getAll("faqQ").map(String);
+  const as = fd.getAll("faqA").map(String);
+  const fr = qs.map((q, i) => ({ q: q.trim(), a: (as[i] ?? "").trim() })).filter((x) => x.q && x.a);
+  // Traductions déjà faites, retrouvées par texte français identique
+  const known = new Map<string, string>();
+  (await getSetting("faq")).items.forEach((x) => {
+    if (x.qEn) known.set(x.q, x.qEn);
+    if (x.aEn) known.set(x.a, x.aEn);
+  });
+  const en = await autoEnglish(fr.flatMap((x) => [x.q, x.a]).map((x) => ({ fr: x, oldFr: known.has(x) ? x : null, oldEn: known.get(x) })));
+  await saveSetting("faq", { items: fr.map((x, i) => ({ ...x, qEn: en[i * 2], aEn: en[i * 2 + 1] })) });
+  done("/prestations");
+}
 
 // ---------- Fidélité & e-mails
 function giftFrom(fd: FormData, prefix: string) {

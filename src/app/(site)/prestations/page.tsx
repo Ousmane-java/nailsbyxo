@@ -6,6 +6,8 @@ import EveningInfo from "@/components/site/EveningInfo";
 import { getLang } from "@/lib/i18n-server";
 import { lp, pickEn, tr } from "@/lib/i18n";
 import { getServiceMedia } from "@/lib/gallery";
+import { getSetting } from "@/lib/settings";
+import { fillRule } from "@/lib/booking-rules";
 import ServicePhotos from "@/components/site/ServicePhotos";
 
 export async function generateMetadata() {
@@ -21,7 +23,7 @@ function duration(min: number) {
 export default async function PrestationsPage() {
   const lang = await getLang();
   const t = tr(lang);
-  const [categories, media] = await Promise.all([
+  const [categories, media, faq, booking] = await Promise.all([
     db.category.findMany({
       orderBy: { position: "asc" },
       include: {
@@ -33,6 +35,8 @@ export default async function PrestationsPage() {
       },
     }),
     getServiceMedia(lang, 24),
+    getSetting("faq"),
+    getSetting("booking"),
   ]);
   const options = new Map<string, number>();
   categories.forEach((c) => c.services.forEach((s) => s.options.forEach((o) => options.set(pickEn(lang, o.name, o.nameEn), o.priceCents))));
@@ -94,9 +98,27 @@ export default async function PrestationsPage() {
 
         <EveningInfo className="mt-8" />
 
-        <p data-reveal="fade" className="mt-10 text-center text-sm text-soft">
-          {t("Pas de pédicure. Une question sur un tarif ? Écris-moi sur Instagram, réponse sous 24h.", "No pedicures. A question about pricing? Message me on Instagram, I reply within 24 hours.")}
-        </p>
+        {faq.items.length > 0 && (
+          <section data-reveal="up" className="mt-20">
+            <div className="eyebrow mb-3 text-cherry">{t("Questions fréquentes", "FAQ")}</div>
+            <h2 className="font-display text-4xl">{t("Bon à savoir", "Good to know")}</h2>
+            <div className="mt-8 divide-y divide-line border-y border-line">
+              {faq.items.map((x, i) => (
+                <details key={i} className="faq group py-5">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-display text-xl">
+                    {pickEn(lang, x.q, x.qEn)}
+                    <span aria-hidden className="text-2xl leading-none text-bordeaux transition-transform duration-300 group-open:rotate-45">+</span>
+                  </summary>
+                  <p className="mt-3 max-w-2xl leading-relaxed text-ink/75">{fillRule(pickEn(lang, x.a, x.aEn), booking, lang)}</p>
+                </details>
+              ))}
+            </div>
+            <p className="mt-6 text-sm text-soft">
+              {t("Retards, accompagnants, annulation : ", "Lateness, guests, cancellation: ")}
+              <Link href={lp(lang, "/regles")} className="text-bordeaux underline underline-offset-4">{t("toutes les règles du salon", "all studio policies")}</Link>.
+            </p>
+          </section>
+        )}
       </div>
     </div>
   );

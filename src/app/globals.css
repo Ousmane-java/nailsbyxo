@@ -193,3 +193,6 @@ html.lenis body {
 /* Icônes réseaux du pied de page */
 .social-icon { display: inline-flex; height: 2.5rem; width: 2.5rem; align-items: center; justify-content: center; border-radius: 9999px; border: 1px solid rgb(255 255 255 / 0.3); color: inherit; transition: background-color .2s, color .2s, border-color .2s, transform .2s; }
 .social-icon:hover { background: var(--color-ivory, #f6efe6); color: var(--color-bordeaux, #5a0f1c); border-color: transparent; transform: translateY(-2px); }
+
+/* FAQ : pas de triangle natif */
+.faq summary::-webkit-details-marker { display: none; }

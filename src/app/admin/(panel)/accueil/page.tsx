@@ -1,12 +1,12 @@
 import { PageHead } from "@/components/admin/AdminShell";
 import { MediaInput, Save } from "@/components/admin/ui";
 import { getSetting } from "@/lib/settings";
-import { saveHero, saveRules, saveSite } from "../../actions";
+import { saveFaq, saveHero, saveRules, saveSite } from "../../actions";
 import HeroTypePicker from "./HeroTypePicker";
 import Link from "next/link";
 
 export default async function AccueilAdmin() {
-  const [hero, site, booking] = await Promise.all([getSetting("hero"), getSetting("site"), getSetting("booking")]);
+  const [hero, site, booking, faq] = await Promise.all([getSetting("hero"), getSetting("site"), getSetting("booking"), getSetting("faq")]);
   return (
     <div className="max-w-4xl space-y-8">
       <PageHead title="Site & accueil" sub="Tout ce qui s'affiche sur le site public. Écris en français : la version anglaise du site (/en) est traduite automatiquement à l'enregistrement." />
@@ -63,6 +63,18 @@ export default async function AccueilAdmin() {
           <div key={i} className="grid gap-2 sm:grid-cols-[200px_1fr]">
             <input name="ruleTitle" defaultValue={r.title} placeholder="Titre" className="field" />
             <textarea name="ruleText" defaultValue={r.text} placeholder="Texte" className="field min-h-16" />
+          </div>
+        ))}
+        <Save />
+      </form>
+
+      <form action={saveFaq} className="card space-y-4 p-6">
+        <h2 className="font-display text-2xl">Questions fréquentes</h2>
+        <p className="text-sm text-soft">Affichées sur « Prestations & tarifs ». Bloc vide = supprimé. {"{acompte}"} affiche l&apos;acompte réglé dans Planning.</p>
+        {[...faq.items, { q: "", a: "" }].map((x, i) => (
+          <div key={i} className="grid gap-2 sm:grid-cols-[240px_1fr]">
+            <input name="faqQ" defaultValue={x.q} placeholder="Question" className="field" />
+            <textarea name="faqA" defaultValue={x.a} placeholder="Réponse" className="field min-h-16" />
           </div>
         ))}
         <Save />
