@@ -25,7 +25,7 @@ export default async function Home() {
       orderBy: { position: "asc" },
       include: { services: { where: { active: true }, orderBy: { position: "asc" } } },
     }),
-    getFeatured(lang, 9),
+    getFeatured(lang, 3),
   ]);
   const cats = categories.filter((c) => c.services.length);
   // Cartes en photo seulement si CHAQUE catégorie en a une (sinon toutes en texte : jamais de mélange)
@@ -178,8 +178,7 @@ export default async function Home() {
               <GalleryGrid items={featured.items} dark />
               <div className="mt-12 flex justify-center">
                 <Link href={l("/galerie")} className="btn border border-ivory/40 text-ivory hover:bg-ivory hover:text-ink">
-                  {t("Voir toute la galerie", "See the full gallery")}
-                  {featured.total > featured.items.length ? ` (${featured.total})` : ""} →
+                  {t("Voir toute la galerie", "See the full gallery")} →
                 </Link>
               </div>
             </div>

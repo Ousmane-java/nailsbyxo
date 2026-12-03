@@ -44,3 +44,6 @@ next-env.d.ts
 # fichiers envoyés + base locale
 /uploads
 /prisma/*.db*
+
+# Photos d'exemple (Pinterest) : jamais dans le dépôt
+photos-pinterest/
