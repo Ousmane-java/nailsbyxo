@@ -134,7 +134,6 @@ export default function AuthPanel(props: {
               </span>
             ))}
           </div>
-          <p className="mt-4 text-center text-xs text-soft">{t("Tes données restent privées. Tu choisis toi-même de recevoir ou non les promos.", "Your data stays private. You decide whether to receive offers.")}</p>
         </div>
       </div>
     </div>
