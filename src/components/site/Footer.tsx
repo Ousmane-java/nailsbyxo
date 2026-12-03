@@ -25,9 +25,21 @@ export default async function Footer({ site }: { site: SiteSettings }) {
             <div className="eyebrow mb-4 text-blush">{t("Le salon", "The studio")}</div>
             <p className="font-display text-lg text-ivory/85">{pickEn(lang, site.areaLabel, site.areaLabelEn)}</p>
             <p className="mt-2 text-sm text-ivory/60">{t("Adresse exacte envoyée après réservation.", "Exact address sent once you've booked.")}</p>
-            <a href={`https://instagram.com/${site.instagram}`} target="_blank" rel="noreferrer" className="mt-4 inline-block text-sm underline-offset-4 hover:underline">
-              @{site.instagram}
-            </a>
+            {(site.instagram || site.snapchat) && (
+              <div className="mt-5 flex items-center gap-3">
+                {site.instagram && (
+                  <a href={`https://www.instagram.com/${encodeURIComponent(site.instagram)}/`} target="_blank" rel="noopener noreferrer" aria-label={`Instagram @${site.instagram}`} title={`Instagram @${site.instagram}`} className="social-icon">
+                    <InstagramIcon />
+                  </a>
+                )}
+                {site.snapchat && (
+                  <a href={`https://www.snapchat.com/add/${encodeURIComponent(site.snapchat)}`} target="_blank" rel="noopener noreferrer" aria-label={`Snapchat ${site.snapchat}`} title={`Snapchat ${site.snapchat}`} className="social-icon">
+                    <SnapchatIcon />
+                  </a>
+                )}
+                {site.instagram && <span className="text-sm text-ivory/70">@{site.instagram}</span>}
+              </div>
+            )}
           </div>
           <div>
             <div className="eyebrow mb-4 text-blush">{t("Navigation", "Explore")}</div>
@@ -47,10 +59,32 @@ export default async function Footer({ site }: { site: SiteSettings }) {
             <Link href={l("/confidentialite")} className="hover:text-ivory">{t("Confidentialité", "Privacy")}</Link>
           </span>
           <span className="flex items-center gap-2">
-            {t("Site par", "Website by")} Wincom Consulting <Cherry className="h-4 w-4" />
+            {t("Site par", "Website by")}{" "}
+            <a href="https://www.wincomconsulting.com/" target="_blank" rel="noopener" className="underline decoration-ivory/30 underline-offset-4 transition-colors hover:text-ivory hover:decoration-ivory">
+              Wincom Consulting
+            </a>
+            <Cherry className="h-4 w-4" />
           </span>
         </div>
       </div>
     </footer>
+  );
+}
+
+function InstagramIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4.2" />
+      <circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function SnapchatIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
+      <path d="M12 2.5c2.9 0 5.1 2.2 5.1 5.2v2.4c.4.2.9.1 1.3-.1.5-.2 1.1.1 1.1.6 0 .5-.5.8-1.1 1-.6.2-1.2.4-1.1.9.4 1.7 1.7 3 3.3 3.5.4.1.5.5.3.8-.4.5-1.3.7-2 .8-.2.3-.2.9-.5 1-.5.1-1.2-.2-2.1 0-1 .2-1.7 1.4-4.3 1.4s-3.3-1.2-4.3-1.4c-.9-.2-1.6.1-2.1 0-.3-.1-.3-.7-.5-1-.7-.1-1.6-.3-2-.8-.2-.3-.1-.7.3-.8 1.6-.5 2.9-1.8 3.3-3.5.1-.5-.5-.7-1.1-.9-.6-.2-1.1-.5-1.1-1 0-.5.6-.8 1.1-.6.4.2.9.3 1.3.1V7.7c0-3 2.2-5.2 5.1-5.2z" />
+    </svg>
   );
 }

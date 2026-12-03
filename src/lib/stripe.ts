@@ -15,7 +15,7 @@ import { pickEn, lp, type Lang } from "./i18n";
 const API = "https://api.stripe.com/v1";
 export const stripeEnabled = () => !!process.env.STRIPE_SECRET_KEY;
 /** Adresse du site telle que la cliente l'utilise (domaine en ligne, ou localhost:port en développement). */
-async function siteUrl() {
+export async function siteUrl() {
   try {
     const h = await headers();
     const host = h.get("x-forwarded-host") ?? h.get("host");

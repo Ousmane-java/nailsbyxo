@@ -31,7 +31,10 @@ export default function AdminShell({ children, logout }: { children: ReactNode; 
             <div className="font-signature text-4xl leading-none text-bordeaux">Nailsbyxo</div>
             <div className="eyebrow mt-1 text-[0.6rem] text-soft">Administration</div>
           </Link>
-          <Link href="/" target="_blank" className="text-xs text-soft underline lg:mt-3 lg:inline-block">Voir le site ↗</Link>
+          <div className="flex items-center gap-4 lg:mt-3 lg:block">
+            <Link href="/" target="_blank" className="text-xs text-soft underline lg:inline-block">Voir le site ↗</Link>
+            <div className="lg:hidden">{logout}</div>
+          </div>
         </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible lg:px-3">
           {NAV.map((n) => (
@@ -45,6 +48,10 @@ export default function AdminShell({ children, logout }: { children: ReactNode; 
             </Link>
           ))}
           <div className="hidden px-3 pt-6 lg:block">{logout}</div>
+          <div className="hidden px-3 pt-8 text-[0.7rem] text-soft lg:block">
+            Site par{" "}
+            <a href="https://www.wincomconsulting.com/" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-bordeaux">Wincom Consulting</a>
+          </div>
         </nav>
       </aside>
       <main className="min-w-0 px-4 py-8 sm:px-8 lg:py-10">{children}</main>

@@ -29,6 +29,7 @@ export type SiteSettings = {
   privateAddress: string; // envoyée uniquement après réservation
   accessInfo: string;
   instagram: string;
+  snapchat: string; // identifiant Snapchat (vide = pas d'icône)
   adminEmail: string; // reçoit les alertes
   aboutTitle: string;
   aboutText: string;
@@ -144,6 +145,7 @@ export const DEFAULTS = {
     privateAddress: "",
     accessInfo: "",
     instagram: "nailsbyxo69",
+    snapchat: "",
     adminEmail: "",
     aboutTitle: "Une pose, une signature",
     aboutText:

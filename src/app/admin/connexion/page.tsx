@@ -8,7 +8,7 @@ import { adminLogin } from "../actions";
 export default function AdminLogin() {
   const [state, action, pending] = useActionState(adminLogin, {});
   return (
-    <div className="flex min-h-screen items-center justify-center bg-bordeaux px-4">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-bordeaux px-4">
       <form action={action} className="w-full max-w-sm rounded-[2rem] bg-ivory p-8 shadow-2xl">
         <div className="text-center">
           <div className="font-signature text-5xl text-bordeaux">Nailsbyxo</div>
@@ -24,6 +24,10 @@ export default function AdminLogin() {
           </div>
         </div>
       </form>
+      <p className="mt-6 text-xs text-ivory/60">
+        Site par{" "}
+        <a href="https://www.wincomconsulting.com/" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-ivory">Wincom Consulting</a>
+      </p>
     </div>
   );
 }

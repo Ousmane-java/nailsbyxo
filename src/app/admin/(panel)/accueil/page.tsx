@@ -45,7 +45,8 @@ export default async function AccueilAdmin() {
         <input type="hidden" name="brandName" value={site.brandName} />
         <label className="block sm:col-span-2"><span className="label">Accroche (pied de page)</span><input name="tagline" defaultValue={site.tagline} className="field" /></label>
         <label className="block"><span className="label">Adresse publique (quartier)</span><input name="areaLabel" defaultValue={site.areaLabel} className="field" /></label>
-        <label className="block"><span className="label">Instagram</span><input name="instagram" defaultValue={site.instagram} className="field" /></label>
+        <label className="block"><span className="label">Instagram (identifiant)</span><input name="instagram" defaultValue={site.instagram} placeholder="nailsbyxo69" className="field" /></label>
+        <label className="block"><span className="label">Snapchat (identifiant)</span><input name="snapchat" defaultValue={site.snapchat} placeholder="ex. nailsbyxo69" className="field" /></label>
         <label className="block"><span className="label">Adresse exacte (envoyée après réservation)</span><input name="privateAddress" defaultValue={site.privateAddress} className="field" /></label>
         <label className="block"><span className="label">Infos d&apos;accès (code, étage…)</span><input name="accessInfo" defaultValue={site.accessInfo} className="field" /></label>
         <label className="block"><span className="label">Lien avis Google</span><input name="googleReviewUrl" defaultValue={site.googleReviewUrl} className="field" /></label>

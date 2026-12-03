@@ -53,7 +53,7 @@ export default async function MentionsLegales() {
         {
           id: "realisation",
           title: t("Conception", "Design"),
-          body: <p>{t("Site conçu et réalisé par Wincom Consulting.", "Website designed and built by Wincom Consulting.")}</p>,
+          body: <p>{t("Site conçu et réalisé par ", "Website designed and built by ")}<a href="https://www.wincomconsulting.com/" target="_blank" rel="noopener">Wincom Consulting</a>.</p>,
         },
         {
           id: "propriete",
