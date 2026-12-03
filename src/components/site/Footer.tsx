@@ -8,6 +8,8 @@ export default async function Footer({ site }: { site: SiteSettings }) {
   const lang = await getLang();
   const t = tr(lang);
   const l = (p: string) => lp(lang, p);
+  // Snapchat : identifiant réglé dans l'admin, sinon le même qu'Instagram
+  const snap = site.snapchat || site.instagram;
   return (
     <footer className="relative mt-auto overflow-hidden bg-bordeaux text-ivory">
       <div className="mx-auto max-w-7xl px-4 pb-10 pt-20 sm:px-8">
@@ -25,19 +27,18 @@ export default async function Footer({ site }: { site: SiteSettings }) {
             <div className="eyebrow mb-4 text-blush">{t("Le salon", "The studio")}</div>
             <p className="font-display text-lg text-ivory/85">{pickEn(lang, site.areaLabel, site.areaLabelEn)}</p>
             <p className="mt-2 text-sm text-ivory/60">{t("Adresse exacte envoyée après réservation.", "Exact address sent once you've booked.")}</p>
-            {(site.instagram || site.snapchat) && (
+            {(site.instagram || snap) && (
               <div className="mt-5 flex items-center gap-3">
                 {site.instagram && (
                   <a href={`https://www.instagram.com/${encodeURIComponent(site.instagram)}/`} target="_blank" rel="noopener noreferrer" aria-label={`Instagram @${site.instagram}`} title={`Instagram @${site.instagram}`} className="social-icon">
                     <InstagramIcon />
                   </a>
                 )}
-                {site.snapchat && (
-                  <a href={`https://www.snapchat.com/add/${encodeURIComponent(site.snapchat)}`} target="_blank" rel="noopener noreferrer" aria-label={`Snapchat ${site.snapchat}`} title={`Snapchat ${site.snapchat}`} className="social-icon">
+                {snap && (
+                  <a href={`https://www.snapchat.com/add/${encodeURIComponent(snap)}`} target="_blank" rel="noopener noreferrer" aria-label={`Snapchat ${snap}`} title={`Snapchat ${snap}`} className="social-icon">
                     <SnapchatIcon />
                   </a>
                 )}
-                {site.instagram && <span className="text-sm text-ivory/70">@{site.instagram}</span>}
               </div>
             )}
           </div>
