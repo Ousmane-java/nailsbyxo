@@ -86,3 +86,29 @@ export async function surchargeFor(date: string, time: string) {
   const sFrom = surchargeStart(wd.openTime, wd.surchargeFrom);
   return sFrom !== null && toMin(time) >= sFrom ? wd.surchargeCents : 0;
 }
+
+/**
+ * Prochaine soirée réservable (créneau qui démarre après l'heure de majoration), d'après le planning de l'admin :
+ * délai minimum, fermetures, rendez-vous déjà pris et limite de réservation compris.
+ * Durée testée : la plus courte prestation de la 1re catégorie (une vraie pose, pas une simple dépose).
+ * null = aucune soirée libre dans la période réservable.
+ */
+export async function nextEveningSlot() {
+  const evening = await db.workDay.count({ where: { isOpen: true, surchargeCents: { gt: 0 }, surchargeFrom: { not: null } } });
+  if (!evening) return null;
+  const cat = await db.category.findFirst({
+    where: { services: { some: { active: true } } },
+    orderBy: { position: "asc" },
+    select: { services: { where: { active: true }, orderBy: { durationMin: "asc" }, take: 1, select: { durationMin: true } } },
+  });
+  const duration = cat?.services[0]?.durationMin ?? 60;
+  const { from, to } = await bookingHorizon();
+  const { days, extra } = await getAvailability(duration, from, to);
+  for (const day of Object.keys(days).sort()) {
+    const ex = extra[day];
+    if (!ex) continue;
+    const time = days[day].find((t) => toMin(t) >= ex.from);
+    if (time) return { date: day, time };
+  }
+  return null;
+}
