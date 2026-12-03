@@ -10,13 +10,14 @@ import { translationEnabled } from "@/lib/translate";
 
 export default async function ReglagesPage() {
   const [admin, legal, m, site] = await Promise.all([requireAdmin(), getSetting("legal"), getSetting("email"), getSetting("site")]);
+  const stripeTest = process.env.STRIPE_SECRET_KEY?.startsWith("sk_test");
   const checks = [
-    [`Paiement en ligne (Stripe${process.env.STRIPE_SECRET_KEY?.startsWith("sk_test") ? ", mode TEST" : ""})`, !!process.env.STRIPE_SECRET_KEY],
-    ["Confirmation des paiements par Stripe (STRIPE_WEBHOOK_SECRET)", !!process.env.STRIPE_WEBHOOK_SECRET],
-    ["Base de données et photos (Supabase)", !!(process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY)],
-    ["Envoi des e-mails (Resend)", !!process.env.RESEND_API_KEY],
-    ["Envois automatiques planifiés (CRON_SECRET)", !!process.env.CRON_SECRET],
-    ["Traduction anglaise automatique (ANTHROPIC_API_KEY)", translationEnabled()],
+    [stripeTest ? "Paiement en ligne (mode test)" : "Paiement en ligne", !!process.env.STRIPE_SECRET_KEY],
+    ["Confirmation automatique des paiements", !!process.env.STRIPE_WEBHOOK_SECRET],
+    ["Base de données et photos", !!(process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY)],
+    ["Envoi des e-mails", !!process.env.RESEND_API_KEY],
+    ["Envois automatiques (rappels, relances)", !!process.env.CRON_SECRET],
+    ["Traduction anglaise automatique", translationEnabled()],
   ] as const;
   const missing = (
     [
@@ -40,12 +41,12 @@ export default async function ReglagesPage() {
     <div className="max-w-3xl space-y-8">
       <PageHead title="Réglages" />
       <div className="card p-6">
-        <h2 className="font-display text-2xl">Connexions</h2>
+        <h2 className="font-display text-2xl">Services du site</h2>
         <ul className="mt-4 space-y-2 text-sm">
           {checks.map(([k, ok]) => (
             <li key={k} className="flex items-center justify-between">
               {k}
-              <span className={ok ? "text-bordeaux" : "text-soft"}>{ok ? "✓ branché" : "à brancher plus tard"}</span>
+              <span className={`rounded-full px-2.5 py-0.5 text-xs ${ok ? "bg-bordeaux/10 text-bordeaux" : "bg-line/60 text-soft"}`}>{ok ? "Actif" : "Bientôt"}</span>
             </li>
           ))}
         </ul>
@@ -53,10 +54,7 @@ export default async function ReglagesPage() {
 
       <div className="card space-y-3 p-6">
         <h2 className="font-display text-2xl">Version anglaise du site</h2>
-        <p className="text-sm text-soft">
-          Tu écris tout en français. Chaque texte enregistré est traduit automatiquement pour la version anglaise (/en). Ce bouton rattrape d&apos;un coup les textes
-          pas encore traduits (par exemple après avoir branché la clé).
-        </p>
+        <p className="text-sm text-soft">Tu écris en français, la version anglaise se traduit toute seule.</p>
         <TranslateAll enabled={translationEnabled()} />
       </div>
 
@@ -80,11 +78,11 @@ export default async function ReglagesPage() {
           {field("legalStatus", "Statut")}
           {field("siret", "SIRET")}
           {field("vatNote", "Mention TVA")}
-          <div className="sm:col-span-2">{field("legalAddress", "Adresse de l'entreprise", "Adresse déclarée au SIRET. Elle est publique : une adresse de domiciliation est possible.")}</div>
+          <div className="sm:col-span-2">{field("legalAddress", "Adresse de l'entreprise", "Publique : une domiciliation est possible.")}</div>
           {field("contactEmail", "E-mail de contact (public)")}
           {field("contactPhone", "Téléphone (facultatif)")}
           <div className="sm:col-span-2">{field("insurance", "Assurance RC pro (facultatif)", "Ex. : AXA, contrat n° …")}</div>
-          {field("mediatorName", "Médiateur de la consommation", "Obligatoire : adhésion à un médiateur agréé (quelques dizaines d'€ par an).")}
+          {field("mediatorName", "Médiateur de la consommation", "Obligatoire : un médiateur agréé.")}
           {field("mediatorUrl", "Site du médiateur")}
           {field("hostName", "Hébergeur du site")}
           {field("hostAddress", "Adresse de l'hébergeur")}
@@ -105,16 +103,14 @@ export default async function ReglagesPage() {
         <div>
           <h2 className="font-display text-2xl">E-mails automatiques</h2>
           <p className="mt-1 text-sm text-soft">
-            Ils partent tout seuls au bon moment. Tout ce qui est envoyé est dans le{" "}
-            <Link href="/admin/emails" className="underline">journal des e-mails</Link>.
+            Ils partent tout seuls. Historique dans le <Link href="/admin/emails" className="underline">journal</Link>.
           </p>
         </div>
 
         <label className="block">
           <span className="label">Ton e-mail pour recevoir les alertes</span>
           <input name="adminEmail" type="email" defaultValue={site.adminEmail} placeholder="ton@email.fr" className="field" />
-          <span className="mt-1 block text-xs text-soft">Nouvelle réservation à confirmer, venue confirmée, cliente qui n&apos;a pas confirmé…</span>
-        </label>
+                  </label>
 
         <div className="space-y-4 border-t border-line pt-5">
           <div className="text-xs uppercase tracking-wider text-cherry">Rendez-vous</div>

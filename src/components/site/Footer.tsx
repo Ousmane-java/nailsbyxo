@@ -15,10 +15,13 @@ export default async function Footer({ site }: { site: SiteSettings }) {
       <div className="mx-auto max-w-7xl px-4 pb-10 pt-20 sm:px-8">
         <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
-            <Link href={l("/")} aria-label={t("Accueil Nails by XO", "Nails by XO home")} className="font-signature inline-block text-6xl leading-none text-blush transition-opacity hover:opacity-80 sm:text-7xl">
+            <Link href={l("/")} aria-label={t("Accueil Nails by XO", "Nails by XO home")} className="font-signature inline-block -rotate-[4deg] text-7xl leading-none text-blush transition-opacity hover:opacity-80 sm:text-8xl">
               Nailsbyxo
             </Link>
-            <p className="mt-5 max-w-sm font-display text-xl text-ivory/80">{pickEn(lang, site.tagline, site.taglineEn)}</p>
+            <div className="mt-6 flex items-center gap-3">
+              <span className="h-px w-10 bg-blush/60" />
+              <p className="text-[0.7rem] uppercase tracking-[0.28em] text-ivory/75">{pickEn(lang, site.tagline, site.taglineEn)}</p>
+            </div>
             <Link href={l("/reserver")} className="btn mt-8 border border-ivory/60 text-ivory hover:bg-ivory hover:text-bordeaux">
               {t("Réserver ma pose", "Book my appointment")}
             </Link>
@@ -26,7 +29,6 @@ export default async function Footer({ site }: { site: SiteSettings }) {
           <div>
             <div className="eyebrow mb-4 text-blush">{t("Le salon", "The studio")}</div>
             <p className="font-display text-lg text-ivory/85">{pickEn(lang, site.areaLabel, site.areaLabelEn)}</p>
-            <p className="mt-2 text-sm text-ivory/60">{t("Adresse exacte envoyée après réservation.", "Exact address sent once you've booked.")}</p>
             {(site.instagram || snap) && (
               <div className="mt-5 flex items-center gap-3">
                 {site.instagram && (

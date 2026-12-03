@@ -23,7 +23,7 @@ export default async function AccueilAdmin() {
           <label className="block"><span className="label">Petit titre</span><input name="eyebrow" defaultValue={hero.eyebrow} className="field" /></label>
           <label className="block"><span className="label">Texte du bouton</span><input name="ctaLabel" defaultValue={hero.ctaLabel} className="field" /></label>
           <label className="block sm:col-span-2"><span className="label">Titre</span><input name="title" defaultValue={hero.title} className="field" /></label>
-          <label className="block sm:col-span-2"><span className="label">Sous-titre</span><input name="subtitle" defaultValue={hero.subtitle} className="field" /></label>
+          <label className="block sm:col-span-2"><span className="label">Sous-titre (facultatif)</span><input name="subtitle" defaultValue={hero.subtitle} placeholder="Laisse vide pour ne rien afficher" className="field" /></label>
           <label className="block">
             <span className="label">Voile sombre sur le visuel : {hero.overlay} %</span>
             <input type="range" name="overlay" min={0} max={80} defaultValue={hero.overlay} className="w-full accent-[var(--bordeaux)]" />
@@ -58,7 +58,7 @@ export default async function AccueilAdmin() {
 
       <form action={saveRules} className="card space-y-4 p-6">
         <h2 className="font-display text-2xl">Règles du salon</h2>
-        <p className="text-sm text-soft">Affichées sur la page « Infos & règles », acceptées à chaque réservation. Laisse un bloc vide pour le supprimer. Écris {"{acompte}"} pour afficher automatiquement l&apos;acompte réglé dans Planning (ex. « 50 % »).</p>
+        <p className="text-sm text-soft">Affichées sur « Infos & règles ». Bloc vide = supprimé. {"{acompte}"} affiche l&apos;acompte réglé dans Planning.</p>
         {[...booking.rules, { title: "", text: "" }].map((r, i) => (
           <div key={i} className="grid gap-2 sm:grid-cols-[200px_1fr]">
             <input name="ruleTitle" defaultValue={r.title} placeholder="Titre" className="field" />

@@ -38,7 +38,7 @@ export default function Hero({ hero }: { hero: HeroSettings }) {
         .fromTo(".h-eyebrow", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1, ease: "power3.out" }, 0.3)
         .fromTo(".h-word", { yPercent: 115, rotate: 4 }, { yPercent: 0, rotate: 0, stagger: 0.08, duration: 1.3, ease: "expo.out" }, 0.4)
         .fromTo(".h-sign", { clipPath: "inset(0 100% 0 0)", opacity: 1 }, { clipPath: "inset(0 0% 0 0)", duration: 1.6, ease: "power2.inOut" }, 0.9)
-        .fromTo(".h-sub", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1, ease: "power3.out" }, 1.2)
+        .fromTo(gsap.utils.toArray<HTMLElement>(".h-sub"), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1, ease: "power3.out" }, 1.2)
         .fromTo(".h-cta", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1, ease: "power3.out" }, 1.35)
         .fromTo(".h-scroll", { opacity: 0 }, { opacity: 1, duration: 1 }, 1.8);
       gsap.to(".h-media", { yPercent: 18, ease: "none", scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: true } });
@@ -88,7 +88,7 @@ export default function Hero({ hero }: { hero: HeroSettings }) {
         <div className="h-sign h-anim font-signature -mt-1 ml-1 text-5xl text-blush opacity-0 sm:-mt-3 sm:text-7xl" style={{ clipPath: "inset(0 100% 0 0)" }}>
           Nailsbyxo
         </div>
-        <p className="h-sub h-anim mt-6 max-w-md font-display text-xl text-ivory/85 opacity-0 sm:text-2xl">{tx.subtitle}</p>
+        {tx.subtitle && <p className="h-sub h-anim mt-6 max-w-md font-display text-xl text-ivory/85 opacity-0 sm:text-2xl">{tx.subtitle}</p>}
         <div className="h-cta h-anim mt-8 flex flex-wrap items-center gap-4 opacity-0">
           <Magnetic>
             <Link href={l("/reserver")} className="btn bg-ivory px-8 py-4 text-bordeaux hover:bg-blush">

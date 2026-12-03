@@ -288,7 +288,7 @@ export default async function BookingDetail({ params, searchParams }: PageProps<
                       <span className="label">Montant à rembourser (€)</span>
                       <input name="amount" defaultValue={(refundable / 100).toFixed(2).replace(".00", "")} className="field" />
                     </label>
-                    <p className="text-xs text-soft">Maximum {euros(refundable)}. Le remboursement arrive sur sa carte sous 5 à 10 jours.</p>
+                    <p className="text-xs text-soft">Maximum {euros(refundable)} · reçu sous 5 à 10 jours.</p>
                     <Confirm className="btn btn-primary btn-sm w-full" message="Rembourser ce montant sur la carte de la cliente ? C'est définitif.">Rembourser</Confirm>
                   </form>
                 </Pop>
