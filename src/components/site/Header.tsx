@@ -73,16 +73,16 @@ export default function Header({ loggedIn, bar }: { loggedIn: boolean; bar?: Rea
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+        className={`fixed inset-x-0 top-0 transition-all ${open ? "z-[60]" : "z-50"} duration-500 ${
           light ? "text-ivory" : "text-ink"
-        } ${scrolled && !open ? "bg-cream/80 shadow-[0_1px_0_var(--line)] backdrop-blur-md" : ""} ${!overHero && !scrolled ? "bg-cream" : ""}`}
+        } ${scrolled && !open ? "bg-cream/80 shadow-[0_1px_0_var(--line)] backdrop-blur-md" : ""} ${!overHero && !scrolled && !open ? "bg-cream" : ""}`}
       >
         {!open && bar}
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-20 sm:px-8">
           <Link href={l("/")} className="group relative z-[60] flex items-baseline gap-2" aria-label={t("Accueil Nails by XO", "Nails by XO home")}>
-            <span className={`font-display text-sm tracking-[0.42em] ${open ? "text-ivory" : ""}`}>NAILS BY XO</span>
+            <span className={`whitespace-nowrap font-display text-sm tracking-[0.42em] ${open ? "text-ivory" : ""}`}>NAILS BY XO</span>
           </Link>
-          <nav className="hidden items-center gap-8 md:flex">
+          <nav className="hidden items-center gap-8 lg:flex">
             {LINKS.map((x) => (
               <Link key={x.href} href={l(x.href)} className="group relative text-[0.82rem] tracking-[0.12em] uppercase">
                 {x.href === "/compte" && loggedIn ? `${x.label} ♥` : x.label}
@@ -94,20 +94,21 @@ export default function Header({ loggedIn, bar }: { loggedIn: boolean; bar?: Rea
               {t("Réserver", "Book")}
             </Link>
           </nav>
-          {!open && <LangSwitch path={path} className="ml-auto mr-2 md:hidden" />}
+          {!open && <LangSwitch path={path} className="ml-auto mr-2 lg:hidden" />}
           <button
             onClick={() => setOpen((v) => !v)}
-            className={`relative z-[60] flex h-10 w-10 flex-col items-center justify-center gap-1.5 md:hidden ${open ? "text-ivory" : ""}`}
+            className={`relative z-[60] flex h-10 w-10 flex-col items-center justify-center gap-1.5 lg:hidden ${open ? "text-ivory" : ""}`}
             aria-label={open ? t("Fermer le menu", "Close menu") : t("Ouvrir le menu", "Open menu")}
             aria-expanded={open}
           >
-            <span className={`h-px w-6 bg-current transition-transform duration-500 ${open ? "translate-y-[3.5px] rotate-45" : ""}`} />
-            <span className={`h-px w-6 bg-current transition-transform duration-500 ${open ? "-translate-y-[3.5px] -rotate-45" : ""}`} />
+            <span className={`h-[1.5px] w-6 rounded-full bg-current transition-transform duration-500 ${open ? "translate-y-[7.5px] rotate-45" : ""}`} />
+            <span className={`h-[1.5px] w-6 rounded-full bg-current transition-opacity duration-300 ${open ? "opacity-0" : ""}`} />
+            <span className={`h-[1.5px] w-6 rounded-full bg-current transition-transform duration-500 ${open ? "-translate-y-[7.5px] -rotate-45" : ""}`} />
           </button>
         </div>
       </header>
 
-      <div ref={menu} className="fixed inset-0 z-[55] hidden flex-col justify-between bg-bordeaux px-6 pb-10 pt-28 text-ivory md:hidden">
+      <div ref={menu} className="fixed inset-0 z-[55] hidden flex-col justify-between bg-bordeaux px-6 pb-10 pt-28 text-ivory lg:hidden">
         <nav className="flex flex-col gap-3">
           {[{ href: "/", label: t("Accueil", "Home") }, ...LINKS, { href: "/reserver", label: t("Réserver", "Book") }].map((x) => (
             <div key={x.href} className="overflow-hidden">

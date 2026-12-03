@@ -23,6 +23,7 @@ export default function GalleryGrid({
   dark = false,
   initialService = "",
   initialTag = "",
+  limit,
 }: {
   items: GalleryMedia[];
   services?: Filter[];
@@ -31,6 +32,8 @@ export default function GalleryGrid({
   dark?: boolean;
   initialService?: string;
   initialTag?: string;
+  /** Nombre max. de photos selon l'écran (ex. 4 sur téléphone = 2 rangées pleines, 3 sur ordinateur = 1 rangée). */
+  limit?: { mobile: number; desktop: number };
 }) {
   const { t } = useLang();
   const [service, setService] = useState(services.some((s) => s.id === initialService) ? initialService : "");
@@ -49,8 +52,11 @@ export default function GalleryGrid({
   const grid = useRef<HTMLDivElement>(null);
 
   const shown = useMemo(
-    () => items.filter((m) => (!service || m.serviceId === service) && (!tag || m.tagIds.includes(tag))),
-    [items, service, tag],
+    () => {
+      const list = items.filter((m) => (!service || m.serviceId === service) && (!tag || m.tagIds.includes(tag)));
+      return limit ? list.slice(0, cols === 3 ? limit.desktop : limit.mobile) : list;
+    },
+    [items, service, tag, limit, cols],
   );
   // Mosaïque : chaque photo va dans la colonne la plus courte, dans l'ordre choisi dans l'admin (lecture de gauche à droite)
   const columns = useMemo(() => {
