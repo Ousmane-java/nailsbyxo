@@ -81,8 +81,8 @@ export async function activateAccount(clientId: string, password: string) {
   const en = client.lang === "en";
   const gift = giftActive(loyalty.welcome)
     ? en
-      ? `${giftPhrase(loyalty.welcome, "en")} your next set`
-      : `${giftPhrase(loyalty.welcome)} sur ta prochaine pose`
+      ? `${giftPhrase(loyalty.welcome, "en")} on your next appointment`
+      : `${giftPhrase(loyalty.welcome)} sur ton prochain rendez-vous`
     : "";
   await sendEmail({ kind: "WELCOME", to: client.email, ...T.welcome(client, gift), clientId, dedupeKey: `welcome:${clientId}` });
   return client;

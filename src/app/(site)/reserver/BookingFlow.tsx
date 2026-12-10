@@ -24,7 +24,7 @@ type ClientInfo = { firstName: string; lastName: string; email: string; phone: s
 
 export default function BookingFlow(props: {
   categories: Category[];
-  settings: { allowDeposit: boolean; allowFull: boolean; depositType: "percent" | "fixed"; depositPercent: number; depositCents: number; welcomeText: string; address?: string };
+  settings: { allowDeposit: boolean; allowFull: boolean; depositType: "percent" | "fixed"; depositPercent: number; depositCents: number; welcomeText: string; welcomeGift?: { amountCents: number; percent: number; capCents: number } | null; address?: string };
   client: ClientInfo | null;
   rewards: Reward[];
   initialServiceId?: string;
@@ -92,15 +92,21 @@ export default function BookingFlow(props: {
   // Même règle que le serveur : la meilleure récompense valide à la date du RDV
   const reward = useMemo(() => {
     if (!date) return null;
-    const at = new Date(`${date}T12:00:00Z`).getTime();
+    // Comparé par jour (heure de Paris) : un cadeau reçu aujourd'hui vaut pour un RDV aujourd'hui
+    const parisDay = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
     let best: { label: string; cents: number } | null = null;
     for (const r of rewards) {
-      if (new Date(r.validFrom).getTime() > at || new Date(r.validUntil).getTime() < at) continue;
+      if (parisDay(r.validFrom) > date || parisDay(r.validUntil) < date) continue;
       const cents = rewardValue(subtotal, r);
       if (cents > 0 && (!best || cents > best.cents)) best = { label: r.label, cents };
     }
+    // Espace créé avec cette réservation : le cadeau de bienvenue s'applique dès ce rendez-vous
+    if (!client && createAccount && settings.welcomeGift) {
+      const cents = rewardValue(subtotal, settings.welcomeGift);
+      if (cents > 0 && (!best || cents > best.cents)) best = { label: t("Cadeau de bienvenue", "Welcome gift"), cents };
+    }
     return best;
-  }, [rewards, date, subtotal]);
+  }, [rewards, date, subtotal, client, createAccount, settings.welcomeGift, t]);
   // Majoration soirée (selon le jour et l'heure choisis)
   const extraDay = date ? availRaw?.extra?.[date] : undefined;
   const surcharge = extraDay && time && toMin(time) >= extraDay.from ? extraDay.cents : 0;
@@ -560,8 +566,8 @@ export default function BookingFlow(props: {
                       onClick={() => setCreateAccount(true)}
                       title={t("Créer mon espace", "Create my account")}
                       text={t(
-                        `${settings.welcomeText ? `${settings.welcomeText} sur ton prochain rendez-vous, ` : ""}carte fidélité, cadeau d'anniversaire.`,
-                        `${settings.welcomeText ? `${settings.welcomeText} your next appointment, ` : ""}loyalty card, birthday gift.`,
+                        `${settings.welcomeText ? `${settings.welcomeText} dès ce rendez-vous, ` : ""}carte fidélité, cadeau d'anniversaire.`,
+                        `${settings.welcomeText ? `${settings.welcomeText} on this appointment, ` : ""}loyalty card, birthday gift.`,
                       )}
                     />
                   </div>

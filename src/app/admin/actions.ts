@@ -1,4 +1,5 @@
 "use server";
+import { lockedMinutes, loginFailed, loginOk } from "@/lib/throttle";
 
 import bcrypt from "bcryptjs";
 import { createHash, randomBytes } from "node:crypto";
@@ -32,10 +33,16 @@ const done = (path: string) => {
 type Msg = { error?: string; ok?: string };
 
 export async function adminLogin(_: Msg, fd: FormData): Promise<Msg> {
-  const admin = await db.admin.findUnique({ where: { email: s(fd, "email").toLowerCase() } });
+  const email = s(fd, "email").toLowerCase();
+  const key = `admin:${email}`;
+  const wait = await lockedMinutes(key);
+  if (wait) return { error: `Trop d'essais. Réessaie dans ${wait} min.` };
+  const admin = await db.admin.findUnique({ where: { email } });
   if (!admin || !(await bcrypt.compare(s(fd, "password"), admin.passwordHash))) {
+    await loginFailed(key);
     return { error: "Identifiants incorrects" };
   }
+  await loginOk(key);
   await startAdminSession(admin.id);
   redirect("/admin");
 }

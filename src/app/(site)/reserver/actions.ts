@@ -77,11 +77,20 @@ export async function createBooking(input: BookingInput): Promise<{ ok: true; to
   // Les e-mails partent dans la langue de la dernière réservation
   if (client.lang !== lang) client = await db.client.update({ where: { id: client.id }, data: { lang } });
 
+  // Espace créé pendant la réservation : il est ouvert tout de suite, pour que le cadeau de bienvenue
+  // s'applique dès CE rendez-vous (même s'il a lieu aujourd'hui).
+  let withAccount = !!session;
+  if (!session && d.createAccount && !client.passwordHash) {
+    client = await activateAccount(client.id, d.password);
+    await startClientSession(client.id);
+    withAccount = true;
+  }
+
   const startsAt = parisToUtc(d.date, d.time);
   const quote = await buildQuote({
     serviceId: d.serviceId,
     optionIds: d.optionIds,
-    clientId: session?.id,
+    clientId: withAccount ? client.id : null,
     startsAt,
     surchargeCents: await surchargeFor(d.date, d.time),
     promoCode: d.promoCode,
@@ -119,10 +128,6 @@ export async function createBooking(input: BookingInput): Promise<{ ok: true; to
   // Code de parrainage saisi dans le récapitulatif : la marraine est enregistrée si la cliente vient pour la 1re fois
   if (d.referralCode) await applyReferral(client.id, d.referralCode, { email: client.email, phone: d.phone, lang }).catch(() => false);
   if (d.marketing) await grantMarketing(client.id);
-  if (!session && d.createAccount && !client.passwordHash) {
-    await activateAccount(client.id, d.password);
-    await startClientSession(client.id);
-  }
 
   // Rien à payer (cadeau qui couvre tout) : confirmé directement.
   const due = d.paymentMode === "FULL" ? quote.total : quote.deposit;

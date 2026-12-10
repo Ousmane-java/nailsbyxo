@@ -2,7 +2,7 @@ import BookingFlow from "./BookingFlow";
 import { db } from "@/lib/db";
 import { getSetting } from "@/lib/settings";
 import { getClient } from "@/lib/session";
-import { giftActive, giftPhrase, rewardLabel } from "@/lib/booking-rules";
+import { giftActive, giftPhrase, giftToReward, rewardLabel } from "@/lib/booking-rules";
 import { getLang } from "@/lib/i18n-server";
 import { pickEn, tr } from "@/lib/i18n";
 import { getServiceMedia } from "@/lib/gallery";
@@ -64,6 +64,7 @@ export default async function ReserverPage({ searchParams }: PageProps<"/reserve
           depositCents: booking.depositCents,
           address: pickEn(lang, site.areaLabel, site.areaLabelEn),
           welcomeText: giftActive(loyalty.welcome) ? giftPhrase(loyalty.welcome, lang) : "",
+          welcomeGift: giftActive(loyalty.welcome) ? giftToReward(loyalty.welcome) : null,
         }}
         client={
           client && {

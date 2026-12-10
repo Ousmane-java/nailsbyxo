@@ -251,3 +251,11 @@ model Tag {
   position Int     @default(0)
   media    Media[]
 }
+
+// Anti force brute : trop d'essais ratés sur un e-mail = connexion bloquée 15 min.
+model LoginAttempt {
+  key         String    @id // "admin:email" ou "client:email"
+  count       Int       @default(0)
+  lockedUntil DateTime?
+  updatedAt   DateTime  @default(now()) @updatedAt
+}

@@ -2,6 +2,7 @@ import { db } from "./db";
 import { depositFor, getSetting } from "./settings";
 import { rewardValue } from "./booking-rules";
 import { checkPromo, type PromoCheck } from "./promo";
+import { addDays, parisParts, parisToUtc } from "./time";
 
 export type ChosenOption = { id: string; name: string; nameEn?: string; priceCents: number; extraMinutes: number };
 
@@ -29,13 +30,17 @@ export async function buildQuote(params: {
   // Meilleure récompense utilisable (une seule par rendez-vous)
   let reward: { id: string; label: string; cents: number } | null = null;
   if (params.clientId) {
-    const at = params.startsAt ?? new Date();
+    // Valable au JOUR du rendez-vous (heure de Paris) : un cadeau créé aujourd'hui sert dès aujourd'hui,
+    // et un cadeau qui expire aujourd'hui sert encore pour un rendez-vous plus tard dans la journée.
+    const day = parisParts(params.startsAt ?? new Date()).date;
+    const dayStart = parisToUtc(day, "00:00");
+    const dayEnd = parisToUtc(addDays(day, 1), "00:00");
     const rewards = await db.reward.findMany({
       where: {
         clientId: params.clientId,
         usedAt: null,
-        validFrom: { lte: at },
-        validUntil: { gte: at },
+        validFrom: { lt: dayEnd },
+        validUntil: { gte: dayStart },
       },
     });
     for (const r of rewards) {

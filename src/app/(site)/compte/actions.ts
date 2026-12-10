@@ -1,4 +1,5 @@
 "use server";
+import { lockedMinutes, loginFailed, loginOk } from "@/lib/throttle";
 
 import bcrypt from "bcryptjs";
 import { createHash, randomBytes } from "node:crypto";
@@ -24,10 +25,15 @@ export async function login(_: FormState, fd: FormData): Promise<FormState> {
   const { t, l } = await i18n();
   const email = normEmail(String(fd.get("email") ?? ""));
   const password = String(fd.get("password") ?? "");
+  const key = `client:${email}`;
+  const wait = await lockedMinutes(key);
+  if (wait) return { error: t(`Trop d'essais. Réessaie dans ${wait} min.`, `Too many attempts. Try again in ${wait} min.`) };
   const client = await db.client.findUnique({ where: { email } });
   if (!client?.passwordHash || !(await bcrypt.compare(password, client.passwordHash))) {
+    await loginFailed(key);
     return { error: t("E-mail ou mot de passe incorrect", "Incorrect e-mail or password") };
   }
+  await loginOk(key);
   await startClientSession(client.id);
   redirect(l("/compte"));
 }
