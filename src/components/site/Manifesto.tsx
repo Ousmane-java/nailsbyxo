@@ -12,8 +12,8 @@ import { useLang } from "@/lib/useLang";
 // Mots mis en valeur (italique cerise)
 const ACCENT = new Set(["toi", "audacieux", "détail.", "you", "boldest", "detail."]);
 const TEXT = {
-  fr: "Tes mains racontent qui tu es. Ici, chaque pose est pensée pour toi — des teintes naturelles les plus délicates au nail art le plus audacieux, avec la précision du gel et l'amour du détail.",
-  en: "Your hands tell your story. Here, every set is designed for you — from the most delicate natural shades to the boldest nail art, with the precision of gel and a love of detail.",
+  fr: "Tes ongles, tes cils, ta peau : ici, chaque rendez-vous est pensé pour toi — du naturel le plus délicat au nail art le plus audacieux, avec le soin du geste et l'amour du détail.",
+  en: "Your nails, your lashes, your skin: here, every appointment is designed for you — from the most delicate natural look to the boldest nail art, with a careful hand and a love of detail.",
 };
 
 /** Manifeste : les mots s'allument un par un au rythme du scroll. */

@@ -29,9 +29,9 @@ export default async function ComptePage({ searchParams }: PageProps<"/compte">)
       loyalty.enabled && {
         icon: "♥",
         title: t("Carte fidélité", "Loyalty card"),
-        text: t(`${loyalty.visitsForReward} poses, puis -${loyalty.rewardPercent} % sur la suivante${cap}`, `${loyalty.visitsForReward} sets, then ${loyalty.rewardPercent}% off the next one${cap}`),
+        text: t(`${loyalty.visitsForReward} rendez-vous, puis -${loyalty.rewardPercent} % sur le suivant${cap}`, `${loyalty.visitsForReward} appointments, then ${loyalty.rewardPercent}% off the next one${cap}`),
       },
-      giftActive(loyalty.welcome) && { icon: "✦", title: giftPhrase(loyalty.welcome, lang), text: t("Sur ta prochaine pose, dès la création de ton espace", "On your next set, as soon as you create your account") },
+      giftActive(loyalty.welcome) && { icon: "✦", title: giftPhrase(loyalty.welcome, lang), text: t("Sur ton prochain rendez-vous, dès la création de ton espace", "On your next appointment, as soon as you create your account") },
       loyalty.birthdayEnabled && { icon: "🎂", title: t("Ton anniversaire", "Your birthday"), text: t("Une petite attention chaque année", "A little treat every year") },
       giftActive(loyalty.referral) && { icon: "🍒", title: t("Parrainage", "Referrals"), text: t(`${giftPhrase(loyalty.referral)} pour toi et ta copine`, `${giftPhrase(loyalty.referral, "en")} for you and your friend`) },
       { icon: "◷", title: t("Tout au même endroit", "All in one place"), text: t("Tes rendez-vous, tes cadeaux et ton historique", "Your appointments, gifts and history") },
@@ -72,7 +72,7 @@ export default async function ComptePage({ searchParams }: PageProps<"/compte">)
     <div className="mx-auto max-w-6xl px-4 pb-24 pt-32 sm:px-8 sm:pt-40">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="eyebrow text-cherry">{t("Mon espace XO", "My XO account")}</div>
+          <div className="eyebrow text-cherry">{t("Mon espace Élite", "My Élite account")}</div>
           <h1 className="mt-3 font-display text-5xl sm:text-6xl">
             {t("Coucou", "Hi")} <span className="font-signature text-bordeaux">{client.firstName}</span>
           </h1>

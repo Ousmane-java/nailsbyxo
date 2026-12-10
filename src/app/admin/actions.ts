@@ -198,8 +198,12 @@ export async function saveCategory(fd: FormData) {
   const id = s(fd, "id");
   const name = s(fd, "name") || "Nouvelle catégorie";
   const old = id ? await db.category.findUnique({ where: { id } }) : null;
-  const [nameEn] = await autoEnglish([{ fr: name, oldFr: old?.name, oldEn: old?.nameEn }]);
-  const data = { name, nameEn, position: n(fd, "position") };
+  const universe = s(fd, "universe");
+  const [nameEn, universeEn] = await autoEnglish([
+    { fr: name, oldFr: old?.name, oldEn: old?.nameEn },
+    { fr: universe, oldFr: old?.universe, oldEn: old?.universeEn },
+  ]);
+  const data = { name, nameEn, universe, universeEn, position: n(fd, "position") };
   const cat = id ? await db.category.update({ where: { id }, data }) : await db.category.create({ data });
   // Photo de la catégorie (accueil) : choisie à la main, ou vide pour la photo automatique
   if (fd.has("photo")) {
@@ -235,6 +239,8 @@ export async function saveService(fd: FormData) {
     nameEn,
     descriptionEn,
     priceCents: toCents(fd.get("price")),
+    priceFrom: b(fd, "priceFrom"),
+    compareAtCents: fd.get("compareAt") && toCents(fd.get("compareAt")) > toCents(fd.get("price")) ? toCents(fd.get("compareAt")) : null,
     durationMin: Math.max(5, n(fd, "duration", 60)),
     rebookDays: n(fd, "rebookDays", 21),
     position: n(fd, "position"),
@@ -400,7 +406,9 @@ export async function saveSite(fd: FormData) {
     privateAddress: s(fd, "privateAddress"),
     accessInfo: s(fd, "accessInfo"),
     instagram: s(fd, "instagram").replace(/^@/, "").trim(),
-    snapchat: s(fd, "snapchat").replace(/^@/, "").trim(),
+    tiktok: s(fd, "tiktok").replace(/^@/, "").trim(),
+    hoursLabel: s(fd, "hoursLabel"),
+    hoursLabelEn: s(fd, "hoursLabel") === old.hoursLabel ? old.hoursLabelEn : s(fd, "hoursLabel"),
     aboutTitle: s(fd, "aboutTitle"),
     aboutText: s(fd, "aboutText"),
     aboutImageUrl: s(fd, "aboutImageUrl"),
@@ -679,7 +687,7 @@ export async function announcePromo(id: string) {
   const endEn = p.endsAt ? p.endsAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Europe/Paris" }) : "";
   const item: Announcement = {
     id: crypto.randomUUID(),
-    text: `${value("fr")} sur ${p.newClientsOnly ? "ta première pose" : "ta réservation"} avec le code ${p.code}${endFr ? `, jusqu'au ${endFr}` : ""} ✨`,
+    text: `${value("fr")} sur ${p.newClientsOnly ? "ton premier rendez-vous" : "ta réservation"} avec le code ${p.code}${endFr ? `, jusqu'au ${endFr}` : ""} ✨`,
     textEn: `${value("en")} ${p.newClientsOnly ? "your first set" : "your booking"} with code ${p.code}${endEn ? `, until ${endEn}` : ""} ✨`,
     linkLabel: "J'en profite",
     linkLabelEn: "Book now",

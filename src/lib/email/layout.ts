@@ -1,4 +1,4 @@
-// Gabarit e-mail Nails by XO : doux, chic, crème + bordeaux, touche cerise.
+// Gabarit e-mail Élite Beauté Paris : doux, chic, crème + bordeaux, touche cerise.
 // Styles en ligne pour Gmail / Apple Mail / Outlook.
 
 export const SITE_URL = process.env.SITE_URL ?? "http://localhost:3000";
@@ -55,20 +55,20 @@ export function layout(opts: {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.cream}"><tr><td align="center" style="padding:36px 14px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
 <tr><td align="center" style="padding-bottom:22px">
-  <div style="font-family:${serif};font-size:13px;letter-spacing:.42em;color:${C.bordeaux}">NAILS BY XO</div>
-  <div style="font-family:${serif};font-size:10px;letter-spacing:.3em;color:${C.soft};margin-top:4px">NAIL ARTIST · LYON 9</div>
+  <div style="font-family:${serif};font-size:13px;letter-spacing:.42em;color:${C.bordeaux}">ÉLITE BEAUTÉ</div>
+  <div style="font-family:${serif};font-size:10px;letter-spacing:.3em;color:${C.soft};margin-top:4px">ONGLERIE · CILS · ÉPILATION · PARIS 11</div>
 </td></tr>
 <tr><td style="background:${C.card};border-radius:28px;padding:42px 34px 34px;border:1px solid #EADBD0">
   <h1 style="margin:0 0 22px;font-family:${serif};font-weight:500;font-size:30px;line-height:1.2;color:${C.bordeaux};text-align:center">${esc(opts.title)}</h1>
   ${opts.body}
   <div style="margin-top:30px;text-align:center">
     <div style="font-family:${serif};font-size:17px;color:${C.ink}">${en ? "See you soon," : "À très vite,"}</div>
-    <div style="font-family:${script};font-size:38px;line-height:1.2;color:${C.bordeaux}">Nailsbyxo</div>
+    <div style="font-family:${script};font-size:38px;line-height:1.2;color:${C.bordeaux}">Élite Beauté</div>
     <div style="font-size:18px;margin-top:2px">🍒</div>
   </div>
 </td></tr>
 <tr><td align="center" style="padding:22px 10px;font-family:${serif};font-size:13px;line-height:1.6;color:${C.soft}">
-  <a href="https://instagram.com/nailsbyxo69" style="color:${C.bordeaux};text-decoration:none">@nailsbyxo69</a> · La Duchère, Lyon 9<br>
+  <a href="https://instagram.com/elite_beaute11" style="color:${C.bordeaux};text-decoration:none">@elite_beaute11</a> · 40 rue Popincourt, 75011 Paris<br>
   ${opts.unsubscribeUrl ? `<a href="${opts.unsubscribeUrl}" style="color:${C.soft}">${en ? "Stop receiving new slots and little treats" : "Ne plus recevoir les dispos et les petites attentions"}</a><br>` : ""}
   <a href="${pre}/cgv" style="color:${C.soft}">${en ? "Terms of sale" : "CGV"}</a> · <a href="${pre}/confidentialite" style="color:${C.soft}">${en ? "Privacy" : "Confidentialité"}</a>
 </td></tr>

@@ -51,7 +51,7 @@ export default function AuthPanel(props: {
         <Cherry className="floaty pointer-events-none absolute -right-8 top-16 h-36 w-36 opacity-30" />
         <Cherry className="floaty pointer-events-none absolute -bottom-8 right-24 h-20 w-20 opacity-20 [animation-delay:-3s]" />
         <div className="relative mx-auto w-full max-w-xl">
-          <div className="ap-in eyebrow text-blush">{t("Mon espace XO", "My XO account")}</div>
+          <div className="ap-in eyebrow text-blush">{t("Mon espace Élite", "My Élite account")}</div>
           <h1 className="ap-in mt-3 font-display text-5xl leading-[1.02] xl:text-6xl">
             {t("Chaque visite", "Every visit")} <span className="font-signature text-blush">{t("te gâte", "spoils you")}</span>
           </h1>
@@ -59,7 +59,7 @@ export default function AuthPanel(props: {
           {/* Carte fidélité */}
           <div className="ap-in mt-6 max-w-sm rounded-3xl border border-ivory/15 bg-ivory/10 p-4 backdrop-blur-sm">
             <div className="flex items-center justify-between">
-              <span className="font-signature text-2xl">Nailsbyxo</span>
+              <span className="font-signature text-2xl">Élite Beauté</span>
               <span className="text-[0.6rem] uppercase tracking-[0.2em] text-blush">{t("Carte fidélité", "Loyalty card")}</span>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -117,7 +117,7 @@ export default function AuthPanel(props: {
                     {t("Bienvenue", "Welcome")} <span className="font-signature text-bordeaux">{t("chez toi", "home")}</span>
                   </h2>
                   <p className="mb-5 mt-1 text-sm text-soft">
-                    {props.welcome ? t(`${props.welcome} sur ta prochaine pose. `, `${props.welcome} your next set. `) : ""}
+                    {props.welcome ? t(`${props.welcome} sur ton prochain rendez-vous. `, `${props.welcome} your next appointment. `) : ""}
                     {t("Déjà réservé ? Utilise le même e-mail.", "Already booked? Use the same e-mail.")}
                   </p>
                   <RegisterForm email={props.email} welcome={props.welcome} referral={props.referral} />

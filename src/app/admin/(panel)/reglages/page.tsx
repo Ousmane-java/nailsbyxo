@@ -132,7 +132,7 @@ export default async function ReglagesPage() {
             </div>
             <p className="mt-1 text-xs text-soft">Si la cliente a déjà confirmé sa venue, aucun rappel ne part.</p>
           </div>
-          <Toggle name="thanksEnabled" label="E-mail « merci + avis Google » quand la pose est terminée" defaultChecked={m.thanksEnabled} />
+          <Toggle name="thanksEnabled" label="E-mail « merci + avis Google » quand le rendez-vous est terminé" defaultChecked={m.thanksEnabled} />
         </div>
 
         <div className="space-y-4 border-t border-line pt-5">

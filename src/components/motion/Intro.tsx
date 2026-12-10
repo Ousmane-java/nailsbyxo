@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 
-/** Rideau d'ouverture (une fois par visite) : NAILS BY XO + signature qui s'écrit, puis le rideau se lève. */
+/** Rideau d'ouverture (une fois par visite) : ÉLITE BEAUTÉ + signature qui s'écrit, puis le rideau se lève. */
 export default function Intro() {
   const root = useRef<HTMLDivElement>(null);
 
@@ -29,7 +29,7 @@ export default function Intro() {
     };
   }, []);
 
-  const word = "NAILS BY XO";
+  const word = "ÉLITE BEAUTÉ";
   return (
     <div
       ref={root}
@@ -45,7 +45,7 @@ export default function Intro() {
           ))}
         </div>
         <div className="intro-sign font-signature mt-2 text-6xl text-bordeaux sm:text-7xl" style={{ clipPath: "inset(0 100% 0 0)" }}>
-          Nailsbyxo
+          Élite Beauté
         </div>
       </div>
     </div>

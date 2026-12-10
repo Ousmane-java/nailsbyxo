@@ -76,7 +76,7 @@ export default async function ReservationPage({ params, searchParams }: PageProp
                     : b.paymentMode === "FULL"
                       ? t(`Ta réservation est prise en compte et ton paiement de ${eur(b.paidOnlineCents)} est bien reçu : tout est réglé.`, `Your booking is in and your payment of ${eur(b.paidOnlineCents)} has been received: you're all paid.`)
                       : t(`Ta réservation est prise en compte et ton acompte de ${eur(b.paidOnlineCents)} est bien reçu.`, `Your booking is in and your ${eur(b.paidOnlineCents)} deposit has been received.`)
-                } ${t(`Je te confirme ton rendez-vous très vite par e-mail (${b.client.email}), avec l'adresse exacte.`, `I'll confirm your appointment very soon by e-mail (${b.client.email}), with the exact address.`)}`
+                } ${t(`On te confirme ton rendez-vous très vite par e-mail (${b.client.email}).`, `We'll confirm your appointment very soon by e-mail (${b.client.email}).`)}`
               : t(`L'e-mail de confirmation vient de partir à ${b.client.email}.`, `The confirmation e-mail has just been sent to ${b.client.email}.`)}
           </p>
         </div>
@@ -112,7 +112,7 @@ export default async function ReservationPage({ params, searchParams }: PageProp
             <div>Total : <strong className="font-medium">{eur(b.totalCents)}</strong></div>
             <div>{t("Réglé en ligne", "Paid online")} : {eur(b.paidOnlineCents)}</div>
             {["AWAITING", "CONFIRMED"].includes(b.status) && (
-              <div>{t("Reste à régler sur place", "Left to pay at the studio")} : <strong className="font-medium text-bordeaux">{eur(rest)}</strong></div>
+              <div>{t("Reste à régler sur place", "Left to pay at the salon")} : <strong className="font-medium text-bordeaux">{eur(rest)}</strong></div>
             )}
           </div>
         </div>
@@ -151,7 +151,7 @@ export default async function ReservationPage({ params, searchParams }: PageProp
 
       {!b.client.passwordHash && !session && b.status !== "CANCELLED" && (
         <div data-reveal="up" className="mt-6 rounded-[2rem] border border-line bg-ivory p-7">
-          <div className="font-display text-2xl">{t("Crée ton espace XO en un clic", "Create your XO account in one click")}</div>
+          <div className="font-display text-2xl">{t("Crée ton espace Élite en un clic", "Create your Élite account in one click")}</div>
           <p className="mt-1 text-sm text-soft">
             {t(
               "Carte fidélité, cadeau d'anniversaire, parrainage et tous tes rendez-vous au même endroit.",
@@ -176,7 +176,7 @@ export default async function ReservationPage({ params, searchParams }: PageProp
                   `L'acompte (${eur(paid - back)}) reste acquis. Le reste, ${eur(back)}, est remboursé automatiquement sur ta carte.`,
                   `The deposit (${eur(paid - back)}) is kept. The rest, ${eur(back)}, is refunded to your card automatically.`,
                 );
-              return t(`L'acompte (${eur(paid)}) n'est pas remboursable, sauf en cas d'annulation de ma part.`, `The deposit (${eur(paid)}) is non-refundable, unless I cancel.`);
+              return t(`L'acompte (${eur(paid)}) n'est pas remboursable, sauf si c'est nous qui annulons.`, `The deposit (${eur(paid)}) is non-refundable, unless we cancel.`);
             })()}
           </p>
           <form action={cancelByClient.bind(null, token)} className="mt-3">

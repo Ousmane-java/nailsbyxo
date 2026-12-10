@@ -28,7 +28,7 @@ export default function AdminShell({ children, logout }: { children: ReactNode; 
       <aside className="sticky top-0 z-30 border-b border-line bg-ivory lg:h-screen lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between px-5 py-4 lg:block lg:px-6 lg:py-7">
           <Link href="/admin" className="block">
-            <div className="font-signature text-4xl leading-none text-bordeaux">Nailsbyxo</div>
+            <div className="font-signature text-4xl leading-none text-bordeaux">Élite Beauté</div>
             <div className="eyebrow mt-1 text-[0.6rem] text-soft">Administration</div>
           </Link>
           <div className="flex items-center gap-4 lg:mt-3 lg:block">

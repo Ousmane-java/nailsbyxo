@@ -32,6 +32,9 @@ model Category {
   id       String    @id @default(cuid())
   name     String
   nameEn   String   @default("")
+  // Univers (Ongles, Cils…) : regroupe les catégories sur le site. Vide = « Autres ».
+  universe   String   @default("")
+  universeEn String   @default("")
   position Int       @default(0)
   services Service[]
 }
@@ -43,6 +46,10 @@ model Service {
   nameEn        String        @default("")
   descriptionEn String        @default("")
   priceCents  Int
+  // « à partir de » (prix variable selon la zone / le détail)
+  priceFrom   Boolean         @default(false)
+  // Ancien prix affiché barré (promo). Vide = pas de promo.
+  compareAtCents Int?
   durationMin Int
   imageUrl    String?
   active      Boolean         @default(true)

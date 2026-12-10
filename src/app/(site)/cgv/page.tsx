@@ -55,8 +55,8 @@ export default async function CGV() {
               </p>
               <p>
                 {t(
-                  `Les prestations sont réalisées au salon, ${site.areaLabel}. L'adresse exacte t'est envoyée dans l'e-mail de confirmation.`,
-                  `Services take place at the studio, ${pickEn(lang, site.areaLabel, site.areaLabelEn)}. The exact address is sent in your confirmation e-mail.`,
+                  `Les prestations sont réalisées à l'institut, ${site.areaLabel}.`,
+                  `Services take place at the salon, ${pickEn(lang, site.areaLabel, site.areaLabelEn)}.`,
                 )}
               </p>
             </>
@@ -102,8 +102,8 @@ export default async function CGV() {
                 )}
               </li>
               <li>{t("Tu reçois d'abord un e-mail « Réservation bien reçue ».", "You first receive a “Booking received” e-mail.")}</li>
-              <li>{t("Ta réservation est définitive quand je la confirme : tu reçois alors l'e-mail de confirmation avec l'adresse exacte.", "Your booking is final once I confirm it: you then receive the confirmation e-mail with the exact address.")}</li>
-              <li>{t("Si je ne peux pas confirmer le créneau, ta réservation est annulée et ce que tu as payé t'est remboursé en totalité.", "If I can't confirm the slot, your booking is cancelled and everything you paid is refunded in full.")}</li>
+              <li>{t("Ta réservation est définitive quand on la confirme : tu reçois alors l'e-mail de confirmation.", "Your booking is final once we confirm it: you then receive the confirmation e-mail.")}</li>
+              <li>{t("Si on ne peut pas confirmer le créneau, ta réservation est annulée et ce que tu as payé t'est remboursé en totalité.", "If we can't confirm the slot, your booking is cancelled and everything you paid is refunded in full.")}</li>
             </ul>
           ),
         },
@@ -121,8 +121,8 @@ export default async function CGV() {
                   </li>
                 )}
                 {booking.allowFull && <li>{t("Tu peux aussi payer la totalité en ligne.", "You can also pay the full amount online.")}</li>}
-                <li>{t("Le paiement en ligne est sécurisé par Stripe : je n'ai jamais accès à tes coordonnées bancaires.", "Online payment is secured by Stripe: I never have access to your card details.")}</li>
-                <li>{t("Le reste est réglé au salon, à la fin de la prestation, avec les éventuels frais de retard.", "The rest is paid at the studio, at the end of the service, along with any late fees.")}</li>
+                <li>{t("Le paiement en ligne est sécurisé par Stripe : on n'a jamais accès à tes coordonnées bancaires.", "Online payment is secured by Stripe: we never have access to your card details.")}</li>
+                <li>{t("Le reste est réglé au salon, à la fin de la prestation, avec les éventuels frais de retard.", "The rest is paid at the salon, at the end of the service, along with any late fees.")}</li>
               </ul>
               <p>
                 {t("Les sommes versées à la réservation sont un ", "Amounts paid when booking are a ")}
@@ -139,10 +139,10 @@ export default async function CGV() {
             <>
               <p><strong>{t("De ton côté.", "On your side.")}</strong> {pickEn(lang, legal.cancelPolicy, legal.cancelPolicyEn)}</p>
               <p>
-                <strong>{t("De mon côté.", "On my side.")}</strong>{" "}
+                <strong>{t("De notre côté.", "On our side.")}</strong>{" "}
                 {t(
-                  "Si je dois annuler (maladie, imprévu), je te préviens au plus vite et je te propose un autre créneau. Si aucun ne te convient, tout ce que tu as payé t'est remboursé.",
-                  "If I have to cancel (illness, emergency), I'll let you know as soon as possible and offer another slot. If none suits you, everything you paid is refunded.",
+                  "Si on doit annuler (maladie, imprévu), on te prévient au plus vite et on te propose un autre créneau. Si aucun ne te convient, tout ce que tu as payé t'est remboursé.",
+                  "If we have to cancel (illness, emergency), we'll let you know as soon as possible and offer another slot. If none suits you, everything you paid is refunded.",
                 )}
               </p>
             </>
@@ -155,8 +155,8 @@ export default async function CGV() {
             <>
               <p>
                 {t(
-                  "Tu réserves à distance : tu disposes d'un délai de rétractation de 14 jours à partir de ta réservation (article L221-18 du Code de la consommation). Pour l'exercer, écris-moi à ",
-                  "You book remotely: you have a 14-day withdrawal period from your booking (article L221-18 of the French Consumer Code). To use it, write to me at ",
+                  "Tu réserves à distance : tu disposes d'un délai de rétractation de 14 jours à partir de ta réservation (article L221-18 du Code de la consommation). Pour l'exercer, écris-nous à ",
+                  "You book remotely: you have a 14-day withdrawal period from your booking (article L221-18 of the French Consumer Code). To use it, write to us at ",
                 )}
                 {mail}
                 {t(" en indiquant ta réservation. Ce que tu as payé t'est remboursé sous 14 jours.", " mentioning your booking. What you paid is refunded within 14 days.")}
@@ -193,9 +193,9 @@ export default async function CGV() {
           title: t("Ta santé, ton confort", "Your health, your comfort"),
           body: (
             <ul>
-              <li>{t("Préviens-moi avant ton rendez-vous de toute allergie, maladie de peau ou des ongles, ou de tout traitement en cours.", "Let me know before your appointment about any allergy, skin or nail condition, or any ongoing treatment.")}</li>
-              <li>{t("Si l'état de tes ongles ne permet pas une pose dans de bonnes conditions, je peux te proposer une autre prestation ou reporter le rendez-vous.", "If your nails aren't in a condition for a proper set, I may suggest another service or reschedule.")}</li>
-              <li>{t("Après la pose, suis les conseils d'entretien donnés au salon. Les décollements dus à un choc ou à un mauvais entretien ne sont pas couverts.", "After your set, follow the aftercare advice given at the studio. Lifting caused by impact or poor care isn't covered.")}</li>
+              <li>{t("Préviens-nous avant ton rendez-vous de toute allergie, maladie de peau, des ongles ou des yeux, ou de tout traitement en cours.", "Let us know before your appointment about any allergy, skin, nail or eye condition, or any ongoing treatment.")}</li>
+              <li>{t("Si l'état de tes ongles, de tes cils ou de ta peau ne permet pas la prestation dans de bonnes conditions, on peut te proposer une autre prestation ou reporter le rendez-vous.", "If your nails, lashes or skin aren't in a condition for the service, we may suggest another service or reschedule.")}</li>
+              <li>{t("Après ta prestation, suis les conseils d'entretien donnés à l'institut. Les décollements ou chutes dus à un choc ou à un mauvais entretien ne sont pas couverts.", "After your service, follow the aftercare advice given at the salon. Lifting or loss caused by impact or poor care isn't covered.")}</li>
             </ul>
           ),
         },
@@ -205,8 +205,8 @@ export default async function CGV() {
           body: (
             <p>
               {t(
-                "J'aime partager mes créations : je peux photographier tes ongles (jamais ton visage) pour mon Instagram et ce site. Si tu préfères que non, dis-le-moi simplement avant ou pendant le rendez-vous.",
-                "I love sharing my work: I may photograph your nails (never your face) for my Instagram and this website. If you'd rather I didn't, just tell me before or during the appointment.",
+                "On aime partager nos créations : on peut photographier tes ongles ou tes cils pour notre Instagram et ce site (jamais ton visage sans ton accord). Si tu préfères que non, dis-le-nous simplement avant ou pendant le rendez-vous.",
+                "We love sharing our work: we may photograph your nails or lashes for our Instagram and this website (never your face without your consent). If you'd rather we didn't, just tell us before or during the appointment.",
               )}
             </p>
           ),
@@ -216,7 +216,7 @@ export default async function CGV() {
           title: t("Réclamations et médiation", "Complaints and mediation"),
           body: (
             <>
-              <p>{t("Un souci avec ta pose ? Écris-moi à ", "A problem with your set? Write to me at ")}{mail}{t(" : on trouve une solution ensemble.", " and we'll find a solution together.")}</p>
+              <p>{t("Un souci avec ta prestation ? Écris-nous à ", "A problem with your service? Write to us at ")}{mail}{t(" : on trouve une solution ensemble.", " and we'll find a solution together.")}</p>
               <p>
                 {t("Si aucun accord n'est trouvé, tu peux saisir gratuitement le médiateur de la consommation : ", "If no agreement is reached, you can contact the consumer mediator free of charge: ")}
                 <strong>{V(legal.mediatorName)}</strong>

@@ -11,7 +11,7 @@ export async function generateMetadata() {
   const t = tr(await getLang());
   return {
     title: t("Galerie · Réalisations", "Gallery · Our work"),
-    description: t("Poses gel, French, baby boomer, nail art : toutes les réalisations de Nails by XO à Lyon 9.", "Gel sets, French, baby boomer, nail art: all of Nails by XO's work in Lyon 9."),
+    description: t("Ongles, nail art, cils : toutes les réalisations d'Élite Beauté Paris, Paris 11.", "Nails, nail art, lashes: all of Élite Beauté Paris's work in Paris 11."),
   };
 }
 
@@ -48,7 +48,7 @@ export default async function GaleriePage({ searchParams }: PageProps<"/galerie"
             <div className="flex flex-col items-center gap-6 rounded-[2.5rem] bg-[linear-gradient(160deg,#7b0f1f,#2a1d1d)] px-6 py-24 text-center text-ivory">
               <Cherry className="floaty h-16 w-16 opacity-80" />
               <p className="font-display text-3xl">{t("Les premières réalisations arrivent très vite.", "The first pieces are coming very soon.")}</p>
-              <Link href={lp(lang, "/reserver")} className="btn bg-ivory text-bordeaux">{t("Réserver ma pose", "Book my set")}</Link>
+              <Link href={lp(lang, "/reserver")} className="btn bg-ivory text-bordeaux">{t("Réserver", "Book now")}</Link>
             </div>
           )}
         </div>

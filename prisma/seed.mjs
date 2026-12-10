@@ -11,7 +11,7 @@ async function main() {
   if (email && password) {
     await db.admin.upsert({
       where: { email },
-      create: { email, name: "Nails by XO", passwordHash: await bcrypt.hash(password, 10) },
+      create: { email, name: "Élite Beauté Paris", passwordHash: await bcrypt.hash(password, 10) },
       update: {},
     });
   }

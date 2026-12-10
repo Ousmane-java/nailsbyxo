@@ -49,7 +49,7 @@ export default async function FideliteAdmin() {
           <label className="block"><span className="label">Réduction ensuite (%)</span><input name="rewardPercent" type="number" min={0} max={100} defaultValue={l.rewardPercent} className="field" /></label>
           <label className="block"><span className="label">Réduction max (€, vide = sans)</span><input name="rewardCap" defaultValue={l.rewardCapCents ? l.rewardCapCents / 100 : ""} className="field" /></label>
           <p className="text-xs text-soft sm:col-span-3">
-            Ex. : {l.visitsForReward} poses terminées → la suivante à -{l.rewardPercent} %{l.rewardCapCents ? `, ${euros(l.rewardCapCents)} maximum` : ""}. Seules les visites faites avec un espace comptent.
+            Ex. : {l.visitsForReward} rendez-vous terminés → la suivante à -{l.rewardPercent} %{l.rewardCapCents ? `, ${euros(l.rewardCapCents)} maximum` : ""}. Seules les visites faites avec un espace comptent.
           </p>
         </div>
 
@@ -62,7 +62,7 @@ export default async function FideliteAdmin() {
         <div className="card space-y-4 p-6">
           <h2 className="font-display text-2xl">Parrainage <span className="text-base text-soft">· actuellement {giftText(l.referral)}</span></h2>
           <p className="text-sm text-soft">
-            Après la 1re pose terminée de la filleule : la filleule le reçoit une fois, la marraine à chaque nouvelle filleule (sans limite). Refusé si le téléphone de la filleule est déjà connu.
+            Après le 1er rendez-vous terminé de la filleule : la filleule le reçoit une fois, la marraine à chaque nouvelle filleule (sans limite). Refusé si le téléphone de la filleule est déjà connu.
           </p>
           <GiftFields prefix="referral" g={l.referral} days={l.referral.days} />
         </div>

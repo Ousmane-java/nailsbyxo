@@ -107,7 +107,7 @@ export default function Lightbox({
             <video key={m.id} src={m.url} poster={m.thumb || undefined} className="max-h-full max-w-full rounded-2xl" autoPlay muted loop playsInline controls />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={m.id} src={m.url} alt={m.caption || m.serviceName || "Nails by XO"} className="max-h-full max-w-full rounded-2xl object-contain" />
+            <img key={m.id} src={m.url} alt={m.caption || m.serviceName || "Élite Beauté Paris"} className="max-h-full max-w-full rounded-2xl object-contain" />
           )}
         </div>
         {count > 1 && (

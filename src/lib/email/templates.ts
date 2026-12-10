@@ -49,13 +49,13 @@ function moneyAfterCancel(b: BookingLite, by: "CLIENT" | "ADMIN" | "NO_SHOW", la
   if (paid <= 0) return "";
   const delay = en ? "it usually shows on your account within 5 to 10 days, depending on your bank" : "il apparaît en général sous 5 à 10 jours, selon ta banque";
   if (by === "ADMIN") {
-    if (refunded > 0) return p(en ? `I've refunded ${strong(eur(refunded))} to your card: ${delay}.` : `Je t'ai remboursé ${strong(eur(refunded))} sur ta carte : ${delay}.`);
+    if (refunded > 0) return p(en ? `We've refunded ${strong(eur(refunded))} to your card: ${delay}.` : `On t'a remboursé ${strong(eur(refunded))} sur ta carte : ${delay}.`);
     return p(en ? `Your payment of ${eur(paid)} will be refunded to you.` : `Ton paiement de ${eur(paid)} te sera remboursé.`);
   }
   const kept = paid - refunded;
   const keptText = b.paymentMode === "FULL" && by === "NO_SHOW"
-    ? (en ? `As stated in the studio policies, your payment of ${eur(kept)} is kept.` : `Comme indiqué dans les règles du salon, ton paiement de ${eur(kept)} reste acquis.`)
-    : (en ? `As stated in the studio policies, the deposit (${eur(kept)}) is kept.` : `Comme indiqué dans les règles du salon, l'acompte (${eur(kept)}) reste acquis.`);
+    ? (en ? `As stated in the salon policies, your payment of ${eur(kept)} is kept.` : `Comme indiqué dans les règles du salon, ton paiement de ${eur(kept)} reste acquis.`)
+    : (en ? `As stated in the salon policies, the deposit (${eur(kept)}) is kept.` : `Comme indiqué dans les règles du salon, l'acompte (${eur(kept)}) reste acquis.`);
   return p(keptText + (refunded > 0 ? (en ? ` The rest, ${strong(eur(refunded))}, has been refunded to your card: ${delay}.` : ` Le reste, ${strong(eur(refunded))}, t'a été remboursé sur ta carte : ${delay}.`) : ""));
 }
 
@@ -69,7 +69,7 @@ function recap(b: BookingLite, lang: Lang = "fr", address?: string) {
 ${when(b.startsAt, lang)}<br>
 ${b.discountCents ? `${b.discountLabel.startsWith("Code promo ") ? esc(discountText(b, lang)) : en ? "Gift applied" : `Cadeau appliqué : ${esc(b.discountLabel)}`} (-${eur(b.discountCents)})<br>` : ""}
 Total : ${eur(b.totalCents)} · ${en ? "Paid online" : "Réglé en ligne"} : ${eur(b.paidOnlineCents)}<br>
-${rest > 0 ? `${en ? "Left to pay at the studio" : "Reste à régler sur place"} : ${strong(eur(rest))}` : en ? "All paid 🤍" : "Tout est réglé 🤍"}
+${rest > 0 ? `${en ? "Left to pay at the salon" : "Reste à régler sur place"} : ${strong(eur(rest))}` : en ? "All paid 🤍" : "Tout est réglé 🤍"}
 ${address ? `<br><span style="color:#7A6A66">${en ? "Address" : "Adresse"} : ${esc(address)}</span>` : ""}`,
   );
 }
@@ -106,8 +106,8 @@ export const T = {
           p(paidSentence(b, lang)) +
           p(
             en
-              ? `I'm checking my schedule and ${strong("will confirm your appointment very soon")} by e-mail, with the exact address and all the practical info.`
-              : `Je vérifie mon planning et ${strong("je te confirme ton rendez-vous très vite")} par e-mail, avec l'adresse exacte et toutes les infos pratiques.`,
+              ? `We're checking the schedule and ${strong("will confirm your appointment very soon")} by e-mail, with all the practical info.`
+              : `On vérifie le planning et ${strong("on te confirme ton rendez-vous très vite")} par e-mail, avec toutes les infos pratiques.`,
           ) +
           recap(b, lang) +
           button(en ? "Track my booking" : "Suivre ma réservation", manage(b, lang)),
@@ -121,7 +121,7 @@ export const T = {
     const lang = langOf(c);
     const en = lang === "en";
     return {
-      subject: en ? "It's confirmed ✨ Your Nails by XO appointment" : "C'est confirmé ✨ Ton rendez-vous Nails by XO",
+      subject: en ? "It's confirmed ✨ Your Élite Beauté Paris appointment" : "C'est confirmé ✨ Ton rendez-vous Élite Beauté Paris",
       html: layout({
         lang,
         preheader: `${en ? "Appointment confirmed for" : "Rendez-vous confirmé le"} ${fmtDateTime(b.startsAt, lang)}`,
@@ -130,8 +130,8 @@ export const T = {
           hello(c, lang) +
           p(
             en
-              ? `Your slot is confirmed: ${strong(when(b.startsAt, lang))}. I can't wait to take care of your hands.`
-              : `Ton créneau est confirmé : ${strong(when(b.startsAt, lang))}. J'ai hâte de m'occuper de tes mains.`,
+              ? `Your slot is confirmed: ${strong(when(b.startsAt, lang))}. We can't wait to take care of you.`
+              : `Ton créneau est confirmé : ${strong(when(b.startsAt, lang))}. On a hâte de prendre soin de toi.`,
           ) +
           recap(b, lang) +
           practical(b, site, lang) +
@@ -162,7 +162,7 @@ export const T = {
         body:
           hello(c, lang) +
           p(en ? `Your appointment is coming up: ${strong(when(b.startsAt, lang))}.` : `Ton rendez-vous approche : ${strong(when(b.startsAt, lang))}.`) +
-          p(en ? "Just one click to confirm you're coming, and your slot is secured." : "Un petit clic pour me confirmer ta venue, et ton créneau est assuré.") +
+          p(en ? "Just one click to confirm you're coming, and your slot is secured." : "Un petit clic pour nous confirmer ta venue, et ton créneau est assuré.") +
           button(en ? "I confirm I'm coming" : "Je confirme ma venue", confirmUrl(b, lang)) +
           recap(b, lang, address),
       }),
@@ -182,8 +182,8 @@ export const T = {
           hello(c, lang) +
           p(
             en
-              ? `I haven't received your confirmation for ${when(b.startsAt, lang)} yet. One click is all it takes.`
-              : `Je n'ai pas encore reçu ta confirmation pour ${when(b.startsAt, lang)}. Un seul clic suffit.`,
+              ? `We haven't received your confirmation for ${when(b.startsAt, lang)} yet. One click is all it takes.`
+              : `On n'a pas encore reçu ta confirmation pour ${when(b.startsAt, lang)}. Un seul clic suffit.`,
           ) +
           button(en ? "I confirm I'm coming" : "Je confirme ma venue", confirmUrl(b, lang)),
       }),
@@ -202,7 +202,7 @@ export const T = {
         body:
           hello(c, lang) +
           p(en ? `Your appointment on ${when(b.startsAt, lang)} has been cancelled.` : `Ton rendez-vous du ${when(b.startsAt, lang)} est bien annulé.`) +
-          (by === "ADMIN" ? p(en ? "The cancellation came from me, I'm so sorry 🤍" : "L'annulation vient de moi, je suis désolée 🤍") : "") +
+          (by === "ADMIN" ? p(en ? "The cancellation came from us, we're so sorry 🤍" : "L'annulation vient de nous, on est vraiment désolées 🤍") : "") +
           moneyAfterCancel(b, by, lang) +
           button(en ? "Choose a new slot" : "Choisir un nouveau créneau", bookUrl(lang)),
       }),
@@ -226,10 +226,10 @@ export const T = {
           (reason === "late"
             ? p(
                 en
-                  ? `Your payment for ${strong(when(b.startsAt, lang))} arrived after the slot was released, and someone else booked it in the meantime. I'm so sorry 🤍 I've refunded you in full: ${strong(amount)}.`
-                  : `Ton paiement pour le ${strong(when(b.startsAt, lang))} est arrivé après la libération du créneau, qui a été repris entre-temps. Je suis désolée 🤍 Je t'ai remboursé intégralement : ${strong(amount)}.`,
+                  ? `Your payment for ${strong(when(b.startsAt, lang))} arrived after the slot was released, and someone else booked it in the meantime. We're so sorry 🤍 We've refunded you in full: ${strong(amount)}.`
+                  : `Ton paiement pour le ${strong(when(b.startsAt, lang))} est arrivé après la libération du créneau, qui a été repris entre-temps. On est vraiment désolées 🤍 On t'a remboursé intégralement : ${strong(amount)}.`,
               )
-            : p(en ? `I've refunded ${strong(amount)} to your card for your appointment on ${when(b.startsAt, lang)}.` : `Je t'ai remboursé ${strong(amount)} sur ta carte pour ton rendez-vous du ${when(b.startsAt, lang)}.`)) +
+            : p(en ? `We've refunded ${strong(amount)} to your card for your appointment on ${when(b.startsAt, lang)}.` : `On t'a remboursé ${strong(amount)} sur ta carte pour ton rendez-vous du ${when(b.startsAt, lang)}.`)) +
           p(delay) +
           (reason === "late" ? button(en ? "Choose another slot" : "Choisir un autre créneau", bookUrl(lang)) : button(en ? "View my appointment" : "Voir mon rendez-vous", manage(b, lang))),
       }),
@@ -240,20 +240,20 @@ export const T = {
     const lang = langOf(c);
     const en = lang === "en";
     return {
-      subject: en ? "I was waiting for you 🤍" : "On t'a attendue 🤍",
+      subject: en ? "We were waiting for you 🤍" : "On t'a attendue 🤍",
       html: layout({
         lang,
         preheader: en ? "Your appointment couldn't go ahead" : "Ton rendez-vous n'a pas pu avoir lieu",
-        title: en ? "I was waiting for you" : "On t'a attendue",
+        title: en ? "We were waiting for you" : "On t'a attendue",
         body:
           hello(c, lang) +
           p(
             en
-              ? `I was expecting you for your appointment on ${when(b.startsAt, lang)}, but you couldn't make it.`
-              : `Je t'attendais pour ton rendez-vous du ${when(b.startsAt, lang)}, mais tu n'as pas pu venir.`,
+              ? `We were expecting you for your appointment on ${when(b.startsAt, lang)}, but you couldn't make it.`
+              : `On t'attendait pour ton rendez-vous du ${when(b.startsAt, lang)}, mais tu n'as pas pu venir.`,
           ) +
           moneyAfterCancel(b, "NO_SHOW", lang) +
-          p(en ? "I hope everything is okay, and I'd love to see you again whenever you like." : "J'espère que tout va bien, et je serai ravie de te retrouver quand tu veux.") +
+          p(en ? "We hope everything is okay, and we'd love to see you again whenever you like." : "On espère que tout va bien, et on sera ravies de te retrouver quand tu veux.") +
           button(en ? "Choose a new slot" : "Choisir un nouveau créneau", bookUrl(lang)),
       }),
     };
@@ -272,13 +272,13 @@ export const T = {
           hello(c, lang) +
           p(
             en
-              ? "It was a real pleasure taking care of your hands. I hope your new set makes you smile every time you look at it."
-              : "C'était un vrai plaisir de m'occuper de tes mains. J'espère que ta pose te fait sourire à chaque regard.",
+              ? "It was a real pleasure taking care of you. We hope you love the result as much as we do."
+              : "C'était un vrai plaisir de prendre soin de toi. On espère que le résultat te fait sourire à chaque regard.",
           ) +
           p(
             en
-              ? `If you have a second, your review helps me so much. And feel free to tag me ${strong("@nailsbyxo69")} in your photos 💋`
-              : `Si tu as une seconde, ton avis m'aide énormément. Et n'hésite pas à me taguer ${strong("@nailsbyxo69")} sur tes photos 💋`,
+              ? `If you have a second, your review helps us so much. And feel free to tag us ${strong("@elite_beaute11")} in your photos 💋`
+              : `Si tu as une seconde, ton avis nous aide énormément. Et n'hésite pas à nous taguer ${strong("@elite_beaute11")} sur tes photos 💋`,
           ) +
           (reviewUrl ? button(en ? "Leave a review" : "Laisser un avis", reviewUrl) : ""),
       }),
@@ -292,36 +292,36 @@ export const T = {
       en
         ? {
             1: {
-              subject: "Your set deserves a little refresh 💋",
+              subject: "Time for a little refresh 💋",
               title: "Time for a refresh?",
-              text: "A few weeks have passed since your last set: it's the perfect time for an infill, before your favourite slots are gone.",
+              text: "A few weeks have passed since your last visit: it's the perfect time for an infill, nails or lashes, before your favourite slots are gone.",
             },
             2: {
               subject: "Shall we take care of your nails? ✨",
               title: "Let's take care of your nails",
-              text: "Your set is reaching the end of its lovely life. After 4 weeks, an infill often isn't enough: book soon to keep your nails healthy and perfect.",
+              text: "Your set is reaching the end of its lovely life. After 4 weeks, an infill often isn't enough: book soon to keep everything healthy and perfect.",
             },
             3: {
               subject: "We miss you 🍒",
               title: "We miss you",
-              text: "It's been a while since I've seen your hands. To tempt you back, I've set aside a little gift just for you.",
+              text: "It's been a while since we've seen you. To tempt you back, we've set aside a little gift just for you.",
             },
           }
         : {
             1: {
-              subject: "Ta pose mérite un petit rafraîchissement 💋",
+              subject: "C'est l'heure d'un petit rafraîchissement 💋",
               title: "Un petit rafraîchissement ?",
-              text: "Quelques semaines ont passé depuis ta dernière pose : c'est le moment idéal pour un remplissage, avant que tes créneaux préférés ne partent.",
+              text: "Quelques semaines ont passé depuis ta dernière visite : c'est le moment idéal pour un remplissage, ongles ou cils, avant que tes créneaux préférés ne partent.",
             },
             2: {
               subject: "On prend soin de tes ongles ? ✨",
               title: "Prenons soin de tes ongles",
-              text: "Ta pose arrive au bout de sa jolie vie. Au-delà de 4 semaines, un remplissage ne suffit souvent plus : réserve vite pour garder des ongles sains et parfaits.",
+              text: "Ta pose arrive au bout de sa jolie vie. Au-delà de 4 semaines, un remplissage ne suffit souvent plus : réserve vite pour garder un résultat sain et parfait.",
             },
             3: {
               subject: "Tu nous manques 🍒",
               title: "Tu nous manques",
-              text: "Ça fait un moment que je n'ai pas vu tes mains. Pour te donner envie de revenir, j'ai mis un petit cadeau de côté pour toi.",
+              text: "Ça fait un moment qu'on ne t'a pas vue. Pour te donner envie de revenir, on t'a mis un petit cadeau de côté.",
             },
           }
     )[step];
@@ -346,14 +346,14 @@ export const T = {
     const en = lang === "en";
     const titles: Record<string, [string, string]> = en
       ? {
-          far: ["Your birthday is coming up 🎂", "A gift is waiting for your birthday. Why not celebrate with a set that's all yours?"],
-          mid: ["A pretty set for your birthday? 🍒", "Your birthday gift is still waiting. Slots go fast, book yours."],
-          near: ["Just a few days to go ✨", "Your birthday is almost here: it's the final stretch to book your birthday set."],
+          far: ["Your birthday is coming up 🎂", "A gift is waiting for your birthday. Why not celebrate with a beauty treat that's all yours?"],
+          mid: ["A little treat for your birthday? 🍒", "Your birthday gift is still waiting. Slots go fast, book yours."],
+          near: ["Just a few days to go ✨", "Your birthday is almost here: it's the final stretch to book your birthday treat."],
         }
       : {
-          far: ["Ton anniversaire approche 🎂", "Un cadeau t'attend pour ton anniversaire. Et si tu fêtais ça avec une pose rien qu'à toi ?"],
-          mid: ["Une jolie pose pour ton anniversaire ? 🍒", "Ton cadeau d'anniversaire t'attend toujours. Les créneaux partent vite, réserve le tien."],
-          near: ["Plus que quelques jours ✨", "Ton anniversaire est tout proche : c'est la dernière ligne droite pour réserver ta pose d'anniversaire."],
+          far: ["Ton anniversaire approche 🎂", "Un cadeau t'attend pour ton anniversaire. Et si tu fêtais ça avec un moment beauté rien qu'à toi ?"],
+          mid: ["Un moment beauté pour ton anniversaire ? 🍒", "Ton cadeau d'anniversaire t'attend toujours. Les créneaux partent vite, réserve le tien."],
+          near: ["Plus que quelques jours ✨", "Ton anniversaire est tout proche : c'est la dernière ligne droite pour réserver ton rendez-vous beauté d'anniversaire."],
         };
     const [subject, text] = titles[daysLeft > 15 ? "far" : daysLeft > 5 ? "mid" : "near"];
     return {
@@ -362,7 +362,7 @@ export const T = {
         lang,
         preheader: text,
         title: subject.replace(/ [^ ]+$/, ""),
-        body: hello(c, lang) + p(text) + gift(esc(giftLabel)) + button(en ? "Book my birthday set" : "Réserver ma pose d'anniversaire", bookUrl(lang)),
+        body: hello(c, lang) + p(text) + gift(esc(giftLabel)) + button(en ? "Book my birthday treat" : "Réserver mon rendez-vous", bookUrl(lang)),
         unsubscribeUrl: unsub(c),
       }),
     };
@@ -372,7 +372,7 @@ export const T = {
     const lang = langOf(c);
     const en = lang === "en";
     return {
-      subject: en ? "Welcome to the XO world 💋" : "Bienvenue dans l'univers XO 💋",
+      subject: en ? "Welcome to Élite Beauté 💋" : "Bienvenue chez Élite Beauté 💋",
       html: layout({
         lang,
         preheader: en ? "Your account is ready" : "Ton compte est créé",
@@ -420,7 +420,7 @@ export const T = {
 
   adminPasswordReset(url: string) {
     return {
-      subject: "Admin Nails by XO · nouveau mot de passe",
+      subject: "Admin Élite Beauté Paris · nouveau mot de passe",
       html: layout({
         preheader: "Lien valable 1 heure",
         title: "Accès administration",
@@ -464,7 +464,7 @@ export const T = {
           p(
             `<strong style="font-weight:500">${esc(clientName)}</strong> vient de réserver et ${
               b.paidOnlineCents <= 0 ? "n'a rien eu à payer (cadeau)" : b.paymentMode === "FULL" ? `a payé la totalité (${euros(b.paidOnlineCents)})` : `a payé son acompte (${euros(b.paidOnlineCents)})`
-            }. Confirme le rendez-vous pour lui envoyer l'adresse exacte.`,
+            }. Confirme le rendez-vous pour lui envoyer la confirmation.`,
           ) +
           recap(b) +
           (b.id ? button("Confirmer le rendez-vous", `${SITE_URL}/admin/reservations/${b.id}`) : ""),

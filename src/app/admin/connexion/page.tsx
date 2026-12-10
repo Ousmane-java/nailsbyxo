@@ -11,7 +11,7 @@ export default function AdminLogin() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-bordeaux px-4">
       <form action={action} className="w-full max-w-sm rounded-[2rem] bg-ivory p-8 shadow-2xl">
         <div className="text-center">
-          <div className="font-signature text-5xl text-bordeaux">Nailsbyxo</div>
+          <div className="font-signature text-5xl text-bordeaux">Élite Beauté</div>
           <div className="eyebrow mt-1 text-soft">Administration</div>
         </div>
         <div className="mt-8 space-y-4">

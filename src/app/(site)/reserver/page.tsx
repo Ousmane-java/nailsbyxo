@@ -13,7 +13,7 @@ export async function generateMetadata() {
 
 export default async function ReserverPage({ searchParams }: PageProps<"/reserver">) {
   const sp = await searchParams;
-  const [categories, booking, loyalty, client, lang] = await Promise.all([
+  const [categories, booking, loyalty, client, lang, site] = await Promise.all([
     db.category.findMany({
       orderBy: { position: "asc" },
       include: {
@@ -28,6 +28,7 @@ export default async function ReserverPage({ searchParams }: PageProps<"/reserve
     getSetting("loyalty"),
     getClient(),
     getLang(),
+    getSetting("site"),
   ]);
   const media = await getServiceMedia(lang, 12);
   const rewards = client
@@ -42,11 +43,14 @@ export default async function ReserverPage({ searchParams }: PageProps<"/reserve
           .map((c) => ({
             id: c.id,
             name: pickEn(lang, c.name, c.nameEn),
+            universe: pickEn(lang, c.universe, c.universeEn),
             services: c.services.map((s) => ({
               id: s.id,
               name: pickEn(lang, s.name, s.nameEn),
               description: pickEn(lang, s.description, s.descriptionEn),
               priceCents: s.priceCents,
+              priceFrom: s.priceFrom,
+              compareAtCents: s.compareAtCents,
               durationMin: s.durationMin,
               imageUrl: s.imageUrl,
               options: s.options.map((o) => ({ id: o.id, name: pickEn(lang, o.name, o.nameEn), priceCents: o.priceCents, extraMinutes: o.extraMinutes })),
@@ -58,6 +62,7 @@ export default async function ReserverPage({ searchParams }: PageProps<"/reserve
           depositType: booking.depositType,
           depositPercent: booking.depositPercent,
           depositCents: booking.depositCents,
+          address: pickEn(lang, site.areaLabel, site.areaLabelEn),
           welcomeText: giftActive(loyalty.welcome) ? giftPhrase(loyalty.welcome, lang) : "",
         }}
         client={

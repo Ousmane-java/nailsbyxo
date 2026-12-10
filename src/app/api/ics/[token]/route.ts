@@ -13,23 +13,23 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/ics/[token]">) 
   const ics = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Nails by XO//FR",
+    "PRODID:-//Élite Beauté Paris//FR",
     "BEGIN:VEVENT",
-    `UID:${b.id}@nailsbyxo`,
+    `UID:${b.id}@elitebeauteparis`,
     `DTSTAMP:${stamp(new Date())}`,
     `DTSTART:${stamp(b.startsAt)}`,
     `DTEND:${stamp(b.endsAt)}`,
-    `SUMMARY:Nails by XO · ${en && b.service.nameEn ? b.service.nameEn : b.service.name}`,
+    `SUMMARY:Élite Beauté Paris · ${en && b.service.nameEn ? b.service.nameEn : b.service.name}`,
     `LOCATION:${(site.privateAddress || site.areaLabel).replace(/[,;]/g, " ")}`,
     "BEGIN:VALARM",
     "TRIGGER:-PT2H",
     "ACTION:DISPLAY",
-    en ? "DESCRIPTION:Nails by XO appointment" : "DESCRIPTION:Rendez-vous Nails by XO",
+    en ? "DESCRIPTION:Élite Beauté Paris appointment" : "DESCRIPTION:Rendez-vous Élite Beauté Paris",
     "END:VALARM",
     "END:VEVENT",
     "END:VCALENDAR",
   ].join("\r\n");
   return new Response(ics, {
-    headers: { "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": 'attachment; filename="nailsbyxo.ics"' },
+    headers: { "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": 'attachment; filename="elite-beaute.ics"' },
   });
 }

@@ -3,9 +3,9 @@ import type { MetadataRoute } from "next";
 // Icônes et couleurs quand le site est ajouté à l'écran d'accueil (Android, Chrome, Edge…).
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Nails by XO",
-    short_name: "Nails by XO",
-    description: "Nail artist à Lyon 9 · Réservation en ligne",
+    name: "Élite Beauté Paris",
+    short_name: "Élite Beauté Paris",
+    description: "Institut de beauté à Paris 11 · Onglerie, cils, épilation · Réservation en ligne",
     start_url: "/",
     display: "standalone",
     background_color: "#F4ECE3",

@@ -36,7 +36,7 @@ export default async function ConfirmerPage({ params }: PageProps<"/reservation/
           <h1 className="mt-6 font-display text-6xl sm:text-7xl">{hello}</h1>
           <div className="font-signature text-5xl text-bordeaux sm:text-6xl">{b.client.firstName} 💋</div>
           <p className="mx-auto mt-6 max-w-sm text-lg text-ink/75">
-            {t("Ta venue est bien confirmée. J'ai hâte de m'occuper de tes mains.", "You're confirmed. I can't wait to take care of your hands.")}
+            {t("Ta venue est bien confirmée. On a hâte de prendre soin de toi.", "You're confirmed. We can't wait to take care of you.")}
           </p>
           <div className="card mx-auto mt-10 max-w-sm p-6 text-left">
             <div className="label">{t("Ton rendez-vous", "Your appointment")}</div>
@@ -57,8 +57,8 @@ export default async function ConfirmerPage({ params }: PageProps<"/reservation/
               <h1 className="font-display text-5xl">{t("Presque prêt 🤍", "Almost there 🤍")}</h1>
               <p className="mt-4 text-soft">
                 {t(
-                  "Ton rendez-vous n'est pas encore confirmé de mon côté. Tu recevras l'e-mail de confirmation très vite.",
-                  "I haven't confirmed your appointment yet. You'll get the confirmation e-mail very soon.",
+                  "Ton rendez-vous n'est pas encore confirmé de notre côté. Tu recevras l'e-mail de confirmation très vite.",
+                  "We haven't confirmed your appointment yet. You'll get the confirmation e-mail very soon.",
                 )}
               </p>
               <Link href={l(`/reservation/${token}`)} className="btn btn-primary mt-8">{t("Voir ma réservation", "View my booking")}</Link>

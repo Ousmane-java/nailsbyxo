@@ -29,7 +29,9 @@ export type SiteSettings = {
   privateAddress: string; // envoyée uniquement après réservation
   accessInfo: string;
   instagram: string;
-  snapchat: string; // identifiant Snapchat (vide = pas d'icône)
+  tiktok: string; // identifiant TikTok (vide = pas d'icône)
+  hoursLabel: string; // horaires affichés (ex. Lun–Dim · 10h–19h30)
+  hoursLabelEn: string;
   adminEmail: string; // reçoit les alertes
   aboutTitle: string;
   aboutText: string;
@@ -128,37 +130,39 @@ export const DEFAULTS = {
     videoUrl: "",
     imageUrl: "",
     posterUrl: "",
-    eyebrow: "Nail artist · Lyon 9",
-    title: "L'art de sublimer tes mains",
+    eyebrow: "Onglerie · Cils · Épilation · Paris 11",
+    title: "Ta beauté, notre signature",
     subtitle: "",
-    ctaLabel: "Réserver ma pose",
+    ctaLabel: "Réserver mon rendez-vous",
     overlay: 35,
-    eyebrowEn: "Nail artist · Lyon 9",
-    titleEn: "The art of beautiful hands",
+    eyebrowEn: "Nails · Lashes · Waxing · Paris 11",
+    titleEn: "Your beauty, our signature",
     subtitleEn: "",
     ctaLabelEn: "Book my appointment",
   } as HeroSettings,
   site: {
-    brandName: "Nails by XO",
-    tagline: "Nail artist · Méthode gel · Lyon 9",
-    areaLabel: "69009 · La Duchère, Lyon",
-    privateAddress: "",
-    accessInfo: "",
-    instagram: "nailsbyxo69",
-    snapchat: "",
+    brandName: "Élite Beauté Paris",
+    tagline: "Onglerie · Cils · Épilation · Paris 11",
+    areaLabel: "40 rue Popincourt, 75011 Paris",
+    privateAddress: "40 rue Popincourt, 75011 Paris",
+    accessInfo: "Métro 9 Saint-Ambroise · Métro 5 Richard-Lenoir",
+    instagram: "elite_beaute11",
+    tiktok: "elitebeauteparis11",
+    hoursLabel: "Lun – Dim · 10h – 19h30",
+    hoursLabelEn: "Mon – Sun · 10am – 7:30pm",
     adminEmail: "",
-    aboutTitle: "Une pose, une signature",
+    aboutTitle: "Un institut, une signature",
     aboutText:
-      "Je suis prothésiste ongulaire à Lyon 9. Méthode gel, formée deux fois, je prends le temps de créer avec toi une pose qui te ressemble — des teintes naturelles les plus délicates au nail art le plus fou.",
+      "Au cœur du 11e, on prend soin de tes ongles, de tes cils et de ta peau. Résine, gel ou Gel X, extensions de cils, rehaussement, épilation : on prend le temps de créer avec toi un résultat qui te ressemble, du naturel le plus délicat au nail art le plus fou.",
     aboutImageUrl: "",
     googleReviewUrl: "",
     gallery: [],
-    taglineEn: "Nail artist · Gel method · Lyon 9",
-    areaLabelEn: "69009 · La Duchère, Lyon",
-    accessInfoEn: "",
-    aboutTitleEn: "One set, one signature",
+    taglineEn: "Nails · Lashes · Waxing · Paris 11",
+    areaLabelEn: "40 rue Popincourt, 75011 Paris",
+    accessInfoEn: "Metro 9 Saint-Ambroise · Metro 5 Richard-Lenoir",
+    aboutTitleEn: "One salon, one signature",
     aboutTextEn:
-      "I'm a nail technician in Lyon 9. Gel method, trained twice: I take the time to create a set that looks like you — from the most delicate natural shades to the wildest nail art.",
+      "In the heart of Paris 11, we take care of your nails, lashes and skin. Resin, gel or Gel X, lash extensions, lash lift, waxing: we take the time to create a look that suits you, from the most delicate natural shades to the wildest nail art.",
   } as SiteSettings,
   booking: {
     allowDeposit: true,
@@ -172,9 +176,9 @@ export const DEFAULTS = {
     rules: [
       {
         title: "Acompte",
-        text: "Un acompte de {acompte} est demandé pour réserver. Il est déduit du prix final. Il n'est pas remboursable, sauf en cas d'annulation de ma part.",
+        text: "Un acompte de {acompte} est demandé pour réserver. Il est déduit du prix final. Il n'est pas remboursable, sauf si c'est nous qui annulons.",
         titleEn: "Deposit",
-        textEn: "A {acompte} deposit is required to book. It is deducted from the final price. It is non-refundable, unless I cancel.",
+        textEn: "A {acompte} deposit is required to book. It is deducted from the final price. It is non-refundable, unless we cancel.",
       },
       {
         title: "Confirmation",
@@ -189,7 +193,6 @@ export const DEFAULTS = {
         textEn: "10 min late: +€5. 15 min: +€10. From 20 min, the appointment is cancelled and the deposit kept.",
       },
       { title: "Accompagnateurs", text: "Les accompagnateurs ne sont pas acceptés.", titleEn: "Guests", textEn: "Please come alone: guests are not allowed." },
-      { title: "Pédicure", text: "Je ne réalise pas de pédicure.", titleEn: "Pedicures", textEn: "I don't do pedicures." },
     ],
   } as BookingSettings,
   loyalty: {
@@ -216,8 +219,8 @@ export const DEFAULTS = {
     relance1Days: 18,
     relance2Days: 28,
     relance3Days: 45,
-    relance3Label: "un petit cadeau de {montant} sur ta prochaine pose",
-    relance3LabelEn: "a little {montant} gift on your next set",
+    relance3Label: "un petit cadeau de {montant} sur ton prochain rendez-vous",
+    relance3LabelEn: "a little {montant} gift on your next appointment",
     relance3Cents: 500,
     birthdayEmailDays: [30, 15, 5],
     profileNudgeDays: 7,
@@ -236,9 +239,9 @@ export const DEFAULTS = {
       },
       {
         q: "L'acompte est-il remboursable ?",
-        a: "Il est déduit du prix final. Il n'est pas remboursable, sauf si c'est moi qui annule le rendez-vous.",
+        a: "Il est déduit du prix final. Il n'est pas remboursable, sauf si c'est nous qui annulons le rendez-vous.",
         qEn: "Is the deposit refundable?",
-        aEn: "It is deducted from the final price. It is non-refundable, unless I cancel the appointment.",
+        aEn: "It is deducted from the final price. It is non-refundable, unless we cancel the appointment.",
       },
       {
         q: "Combien de temps dure un rendez-vous ?",
@@ -248,21 +251,21 @@ export const DEFAULTS = {
       },
       {
         q: "J'ai déjà une pose, que faire ?",
-        a: "Ajoute une dépose à ta réservation (catégorie « Dépose ») pour que le temps soit prévu.",
+        a: "Choisis la prestation « Dépose … si nouvelle pose » en plus de ta pose : le temps est prévu et la dépose est à prix réduit.",
         qEn: "I already have a set on, what should I do?",
-        aEn: "Add a removal to your booking (\"Removal\" category) so the time is planned.",
+        aEn: "Add the \"removal with new set\" service to your booking: the time is planned and the removal is discounted.",
       },
       {
-        q: "Où se trouve le salon ?",
-        a: "À la Duchère, Lyon 9. L'adresse exacte t'est envoyée avec la confirmation de ton rendez-vous.",
+        q: "Où se trouve l'institut ?",
+        a: "Au 40 rue Popincourt, 75011 Paris. Métro Saint-Ambroise (ligne 9) ou Richard-Lenoir (ligne 5).",
         qEn: "Where is the studio?",
-        aEn: "In La Duchère, Lyon 9. The exact address is sent with your booking confirmation.",
+        aEn: "At 40 rue Popincourt, 75011 Paris. Metro Saint-Ambroise (line 9) or Richard-Lenoir (line 5).",
       },
       {
-        q: "Faites-vous la pédicure ?",
-        a: "Non, je m'occupe uniquement des mains.",
-        qEn: "Do you do pedicures?",
-        aEn: "No, I only do hands.",
+        q: "Quels sont vos horaires ?",
+        a: "Le salon est ouvert du lundi au dimanche, de 10h à 19h30.",
+        qEn: "What are your opening hours?",
+        aEn: "The salon is open Monday to Sunday, 10am to 7:30pm.",
       },
     ] as { q: string; a: string; qEn?: string; aEn?: string }[],
   },

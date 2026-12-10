@@ -7,7 +7,7 @@ import { lp, pickEn, tr } from "@/lib/i18n";
 import { fillRule } from "@/lib/booking-rules";
 
 export async function generateMetadata() {
-  return { title: tr(await getLang())("Infos & règles du salon", "Info & studio policies") };
+  return { title: tr(await getLang())("Infos & règles du salon", "Info & salon policies") };
 }
 
 export default async function ReglesPage() {
@@ -20,7 +20,7 @@ export default async function ReglesPage() {
         <p data-reveal="up" className="mt-6 max-w-xl text-soft">
           {t(
             "Pour que chaque rendez-vous se passe parfaitement, voici les règles du salon. Tu les acceptes au moment de réserver.",
-            "So every appointment goes perfectly, here are the studio policies. You accept them when you book.",
+            "So every appointment goes perfectly, here are the salon policies. You accept them when you book.",
           )}
         </p>
         <div className="mt-14 grid gap-5 sm:grid-cols-2">
@@ -34,8 +34,9 @@ export default async function ReglesPage() {
         </div>
         <EveningInfo className="mt-5" />
         <div data-reveal="up" className="mt-14 rounded-[2rem] bg-bordeaux p-10 text-center text-ivory">
-          <div className="font-display text-3xl">{pickEn(lang, site.areaLabel, site.areaLabelEn)}</div>
-          <p className="mt-2 text-ivory/70">{t("L'adresse exacte t'est envoyée dans l'e-mail de confirmation.", "The exact address is sent in your confirmation e-mail.")}</p>
+          <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.privateAddress || site.areaLabel)}`} target="_blank" rel="noopener noreferrer" className="font-display text-3xl hover:text-blush">{pickEn(lang, site.areaLabel, site.areaLabelEn)}</a>
+          {site.accessInfo && <p className="mt-2 text-ivory/70">{pickEn(lang, site.accessInfo, site.accessInfoEn)}</p>}
+          {site.hoursLabel && <p className="mt-1 text-ivory/70">{pickEn(lang, site.hoursLabel, site.hoursLabelEn)}</p>}
           <Link href={lp(lang, "/reserver")} className="btn mt-8 bg-ivory text-bordeaux hover:bg-blush">{t("Réserver", "Book")}</Link>
         </div>
       </div>

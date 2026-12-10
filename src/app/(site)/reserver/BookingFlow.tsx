@@ -15,8 +15,8 @@ import ServicePhotos from "@/components/site/ServicePhotos";
 import { shrinkImage } from "@/lib/image-client";
 
 type Option = { id: string; name: string; priceCents: number; extraMinutes: number };
-type Service = { id: string; name: string; description: string; priceCents: number; durationMin: number; imageUrl: string | null; options: Option[] };
-type Category = { id: string; name: string; services: Service[] };
+type Service = { id: string; name: string; description: string; priceCents: number; priceFrom?: boolean; compareAtCents?: number | null; durationMin: number; imageUrl: string | null; options: Option[] };
+type Category = { id: string; name: string; universe?: string; services: Service[] };
 type Reward = { label: string; amountCents: number; percent: number; capCents: number; validFrom: string; validUntil: string };
 type PromoRule = { type: string; percent: number; amountCents: number; capCents: number; minTotalCents: number };
 type ClientInfo = { firstName: string; lastName: string; email: string; phone: string; instagram: string; marketingOptIn: boolean };
@@ -24,7 +24,7 @@ type ClientInfo = { firstName: string; lastName: string; email: string; phone: s
 
 export default function BookingFlow(props: {
   categories: Category[];
-  settings: { allowDeposit: boolean; allowFull: boolean; depositType: "percent" | "fixed"; depositPercent: number; depositCents: number; welcomeText: string };
+  settings: { allowDeposit: boolean; allowFull: boolean; depositType: "percent" | "fixed"; depositPercent: number; depositCents: number; welcomeText: string; address?: string };
   client: ClientInfo | null;
   rewards: Reward[];
   initialServiceId?: string;
@@ -52,6 +52,10 @@ export default function BookingFlow(props: {
 
   const [step, setStep] = useState(0);
   const [catId, setCatId] = useState(initial ? categories.find((c) => c.services.includes(initial))!.id : categories[0]?.id);
+  // Univers (Ongles, Mains & pieds, Cils, Épilation…) : regroupe les catégories d'une grande carte
+  const universes = [...new Set(categories.map((c) => c.universe || ""))];
+  const universe = categories.find((c) => c.id === catId)?.universe || "";
+  const inUniverse = categories.filter((c) => (c.universe || "") === universe);
   const [serviceId, setServiceId] = useState(initial?.id ?? "");
   const [optionIds, setOptionIds] = useState<string[]>([]);
   const [availRaw, setAvail] = useState<{ key: string; days: Record<string, string[]>; extra: Record<string, { from: number; cents: number }>; from: string; to: string } | null>(null);
@@ -197,7 +201,7 @@ export default function BookingFlow(props: {
             <span>
               🍒 {t("Parrainée par", "Referred by")} <strong className="font-medium">{referral.sponsor}</strong>
               <span className="block text-xs text-soft">
-                {t(`${referral.gift} pour toi après ta 1re pose (et pour ${referral.sponsor}).`, `${referral.gift} for you after your first set (and for ${referral.sponsor}).`)}
+                {t(`${referral.gift} pour toi après ton 1er rendez-vous (et pour ${referral.sponsor}).`, `${referral.gift} for you after your first appointment (and for ${referral.sponsor}).`)}
                 {!client && !createAccount && t(" Crée ton espace pour en profiter, maintenant ou plus tard.", " Create your account to enjoy it, now or later.")}
               </span>
             </span>
@@ -297,7 +301,7 @@ export default function BookingFlow(props: {
       <div className="min-w-0">
         <div className="eyebrow text-cherry">{t("Réservation", "Booking")}</div>
         <h1 className="mt-3 font-display text-5xl sm:text-6xl">
-          {t("Ta pose", "Your")} <span className="font-signature text-bordeaux">{t("sur mesure", "bespoke set")}</span>
+          {t("Ton moment", "Your beauty")} <span className="font-signature text-bordeaux">{t("beauté", "moment")}</span>
         </h1>
 
         {/* Progression */}
@@ -324,8 +328,22 @@ export default function BookingFlow(props: {
         <div ref={panel} className="mt-10">
           {step === 0 && (
             <div>
-              <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-                {categories.map((c) => (
+              {universes.length > 1 && (
+                <div className="mb-5 grid grid-cols-2 gap-2 sm:flex sm:gap-3">
+                  {universes.map((u) => (
+                    <button
+                      key={u || "autres"}
+                      type="button"
+                      onClick={() => setCatId(categories.find((c) => (c.universe || "") === u)!.id)}
+                      className={`rounded-2xl border px-5 py-3 text-left font-display text-xl transition-colors sm:flex-1 sm:text-center ${universe === u ? "border-bordeaux bg-bordeaux text-ivory" : "border-line bg-ivory hover:border-bordeaux"}`}
+                    >
+                      {u || t("Autres", "Other")}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className={`-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 ${inUniverse.length < 2 ? "hidden" : ""}`}>
+                {inUniverse.map((c) => (
                   <button
                     key={c.id}
                     type="button"
@@ -354,7 +372,7 @@ export default function BookingFlow(props: {
                         <div className="pr-3 font-display text-2xl leading-tight">{s.name}</div>
                         <div className="mt-1.5 flex items-baseline justify-between gap-3">
                           <span className="text-xs uppercase tracking-[0.14em] text-soft">{s.durationMin} min</span>
-                          <span className="whitespace-nowrap font-display text-2xl text-bordeaux">{eur(s.priceCents)}</span>
+                          <span className="whitespace-nowrap font-display text-2xl text-bordeaux">{s.compareAtCents ? <span className="mr-2 text-base text-soft line-through">{eur(s.compareAtCents)}</span> : null}{s.priceFrom && <span className="mr-1 text-sm text-soft">{t("dès", "from")}</span>}{eur(s.priceCents)}</span>
                         </div>
                         {s.description && <p className="mt-2 text-sm text-soft">{s.description}</p>}
                       </div>
@@ -390,7 +408,7 @@ export default function BookingFlow(props: {
           {step === 1 && (
             <div>
               {loadingSlots && !avail ? (
-                <div className="py-16 text-center text-soft">{t("Je regarde l'agenda…", "Checking the calendar…")}</div>
+                <div className="py-16 text-center text-soft">{t("On regarde l'agenda…", "Checking the calendar…")}</div>
               ) : avail && Object.keys(avail.days).length === 0 ? (
                 <div className="card p-10 text-center">
                   <div className="font-display text-3xl">{t("Tout est complet pour le moment", "Fully booked for now")}</div>
@@ -493,7 +511,7 @@ export default function BookingFlow(props: {
               <Field label={t("Nom", "Last name")} value={info.lastName} onChange={(v) => setInfo({ ...info, lastName: v })} autoComplete="family-name" />
               <Field label="E-mail *" type="email" value={info.email} onChange={(v) => setInfo({ ...info, email: v })} autoComplete="email" disabled={!!client} />
               <Field label={t("Téléphone *", "Phone *")} type="tel" value={info.phone} onChange={(v) => setInfo({ ...info, phone: v })} autoComplete="tel" />
-              <Field label={t("Instagram (pour te taguer)", "Instagram (so I can tag you)")} value={info.instagram} onChange={(v) => setInfo({ ...info, instagram: v })} placeholder="@" />
+              <Field label={t("Instagram (pour te taguer)", "Instagram (so we can tag you)")} value={info.instagram} onChange={(v) => setInfo({ ...info, instagram: v })} placeholder="@" />
               <div>
                 <span className="label">{t("Ton inspi (photo)", "Your inspo (photo)")}</span>
                 <label className="field flex cursor-pointer items-center gap-3 text-sm text-soft">
@@ -507,7 +525,7 @@ export default function BookingFlow(props: {
                 <img src={inspi.url} alt={t("Ton inspiration", "Your inspiration")} className="h-40 w-32 rounded-2xl object-cover sm:col-span-2" />
               )}
               <div className="sm:col-span-2">
-                <span className="label">{t("Un mot pour moi", "A note for me")}</span>
+                <span className="label">{t("Un mot pour nous", "A note for us")}</span>
                 <textarea className="field min-h-28" value={info.note} onChange={(e) => setInfo({ ...info, note: e.target.value })} placeholder={t("Forme, longueur, couleur, allergies…", "Shape, length, colour, allergies…")} />
               </div>
             </div>
@@ -524,7 +542,7 @@ export default function BookingFlow(props: {
                 <div className="label">{t("Je règle", "I'll pay")}</div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {settings.allowDeposit && (
-                    <PayCard on={paymentMode === "DEPOSIT"} onClick={() => setPaymentMode("DEPOSIT")} title={`${t("L'acompte", "The deposit")}${settings.depositType === "percent" ? ` (${settings.depositPercent}${t(" %", "%")})` : ""} · ${eur(deposit)}`} text={t(`Le reste (${eur(total - deposit)}) sur place, le jour J.`, `The rest (${eur(total - deposit)}) at the studio, on the day.`)} />
+                    <PayCard on={paymentMode === "DEPOSIT"} onClick={() => setPaymentMode("DEPOSIT")} title={`${t("L'acompte", "The deposit")}${settings.depositType === "percent" ? ` (${settings.depositPercent}${t(" %", "%")})` : ""} · ${eur(deposit)}`} text={t(`Le reste (${eur(total - deposit)}) sur place, le jour J.`, `The rest (${eur(total - deposit)}) at the salon, on the day.`)} />
                   )}
                   {settings.allowFull && (
                     <PayCard on={paymentMode === "FULL"} onClick={() => setPaymentMode("FULL")} title={`${t("La totalité", "The full amount")} · ${eur(total)}`} text={t("Tout est réglé, tu n'as plus qu'à venir.", "All paid, you just have to show up.")} />
@@ -534,7 +552,7 @@ export default function BookingFlow(props: {
 
               {!client && (
                 <div>
-                  <div className="label">{t("Mon espace XO", "My XO account")}</div>
+                  <div className="label">{t("Mon espace Élite", "My Élite account")}</div>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <PayCard on={!createAccount} onClick={() => setCreateAccount(false)} title={t("Continuer sans compte", "Continue without an account")} text={t("Tu reçois tout par e-mail.", "You'll get everything by e-mail.")} />
                     <PayCard
@@ -542,8 +560,8 @@ export default function BookingFlow(props: {
                       onClick={() => setCreateAccount(true)}
                       title={t("Créer mon espace", "Create my account")}
                       text={t(
-                        `${settings.welcomeText ? `${settings.welcomeText} sur ta prochaine pose, ` : ""}carte fidélité, cadeau d'anniversaire.`,
-                        `${settings.welcomeText ? `${settings.welcomeText} your next set, ` : ""}loyalty card, birthday gift.`,
+                        `${settings.welcomeText ? `${settings.welcomeText} sur ton prochain rendez-vous, ` : ""}carte fidélité, cadeau d'anniversaire.`,
+                        `${settings.welcomeText ? `${settings.welcomeText} your next appointment, ` : ""}loyalty card, birthday gift.`,
                       )}
                     />
                   </div>
@@ -558,7 +576,7 @@ export default function BookingFlow(props: {
               <div className="space-y-3">
                 <Check checked={acceptRules} onChange={setAcceptRules}>
                   {t("J'accepte les ", "I accept the ")}
-                  <Link href={lnk("/regles")} target="_blank" className="underline underline-offset-4">{t("règles du salon", "studio policies")}</Link>
+                  <Link href={lnk("/regles")} target="_blank" className="underline underline-offset-4">{t("règles du salon", "salon policies")}</Link>
                   {t(" et les ", " and the ")}
                   <Link href={lnk("/cgv")} target="_blank" className="underline underline-offset-4">{t("conditions de vente", "terms of sale")}</Link>
                   {t(" (acompte, report, retards). *", " (deposit, rescheduling, lateness). *")}
@@ -566,8 +584,8 @@ export default function BookingFlow(props: {
                 {!client?.marketingOptIn && (
                   <Check checked={marketing} onChange={setMarketing}>
                     {t(
-                      "J'accepte de recevoir les dispos, promos et petites attentions de Nails by XO par e-mail. Désinscription en un clic.",
-                      "I'd like to receive new slots, offers and little treats from Nails by XO by e-mail. Unsubscribe in one click.",
+                      "J'accepte de recevoir les dispos, promos et petites attentions de Élite Beauté Paris par e-mail. Désinscription en un clic.",
+                      "I'd like to receive new slots, offers and little treats from Élite Beauté Paris by e-mail. Unsubscribe in one click.",
                     )}
                   </Check>
                 )}
@@ -707,7 +725,7 @@ export default function BookingFlow(props: {
                 <div className="mt-0.5 font-display text-2xl">{eur(payNow)}</div>
               </div>
               <div className="rounded-2xl bg-cream px-4 py-3">
-                <div className="text-xs text-soft">{t("Sur place", "At the studio")}</div>
+                <div className="text-xs text-soft">{t("Sur place", "At the salon")}</div>
                 <div className="mt-0.5 font-display text-2xl">{eur(total - payNow)}</div>
               </div>
             </div>
@@ -717,7 +735,7 @@ export default function BookingFlow(props: {
             <ul className="space-y-2 border-t border-line pt-6 text-sm text-soft">
               <li className="flex gap-3"><span className="text-cherry">✦</span>{t("Acompte déduit du prix final", "Deposit deducted from the final price")}</li>
               <li className="flex gap-3"><span className="text-cherry">✦</span>{t("Réservation reçue tout de suite par e-mail", "Booking receipt by e-mail right away")}</li>
-              <li className="flex gap-3"><span className="text-cherry">✦</span>{t("Adresse exacte envoyée à la confirmation", "Exact address sent on confirmation")}</li>
+              {settings.address && <li className="flex gap-3"><span className="text-cherry">✦</span>{settings.address}</li>}
             </ul>
           )}
         </div>

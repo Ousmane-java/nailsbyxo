@@ -13,11 +13,11 @@ export default async function MotDePasseOubliePage() {
   return (
     <div className="mx-auto max-w-md px-4 pb-24 pt-32 sm:pt-40">
       <div className="text-center">
-        <div className="eyebrow text-cherry">{t("Mon espace XO", "My XO account")}</div>
+        <div className="eyebrow text-cherry">{t("Mon espace Élite", "My Élite account")}</div>
         <h1 className="mt-3 font-display text-5xl">
           {t("Mot de passe", "Forgot your")} <span className="font-signature text-bordeaux">{t("oublié", "password")}</span>
         </h1>
-        <p className="mt-4 text-soft">{t("Indique ton e-mail : je t'envoie un lien pour en choisir un nouveau.", "Enter your e-mail: I'll send you a link to choose a new one.")}</p>
+        <p className="mt-4 text-soft">{t("Indique ton e-mail : on t'envoie un lien pour en choisir un nouveau.", "Enter your e-mail: we'll send you a link to choose a new one.")}</p>
       </div>
       <div className="card mt-10 p-8"><ForgotForm /></div>
       <div className="mt-6 text-center">

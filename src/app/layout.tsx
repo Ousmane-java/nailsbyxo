@@ -17,10 +17,10 @@ const jost = Jost({ variable: "--font-jost", subsets: ["latin"], weight: ["300",
 export async function generateMetadata(): Promise<Metadata> {
   const en = (await getLang()) === "en";
   return {
-    title: { default: "Nails by XO · Nail artist Lyon 9", template: "%s · Nails by XO" },
+    title: { default: "Élite Beauté Paris · Onglerie, cils & épilation · Paris 11", template: "%s · Élite Beauté Paris" },
     description: en
-      ? "Nail artist in Lyon 9 (La Duchère). Gel sets, tips, French, baby boomer and nail art. Online booking and deposit."
-      : "Nail artist à Lyon 9 (La Duchère). Poses gel, capsules, french, baby boomer et nail art. Réservation et acompte en ligne.",
+      ? "Beauty salon in Paris 11 (rue Popincourt). Resin, gel and Gel X nails, nail art, lash extensions, lash lift and waxing. Online booking and deposit."
+      : "Institut de beauté à Paris 11 (rue Popincourt). Ongles résine, gel et Gel X, nail art, extensions de cils, rehaussement et épilation. Réservation et acompte en ligne.",
   };
 }
 

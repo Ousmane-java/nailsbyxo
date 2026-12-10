@@ -99,7 +99,7 @@ export function AnnouncementPopup({ items }: { items: Announcement[] }) {
         aria-modal="true"
       >
         <button onClick={close} className="absolute right-4 top-3 text-2xl opacity-70 hover:opacity-100" aria-label={t("Fermer", "Close")}>×</button>
-        <div className="font-signature text-4xl">Nailsbyxo</div>
+        <div className="font-signature text-4xl">Élite Beauté</div>
         <p className="mt-4 font-display text-2xl leading-snug">{pickEn(lang, open.text, open.textEn)}</p>
         {open.linkUrl && (
           <div className="mt-6">

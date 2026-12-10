@@ -29,7 +29,7 @@ export async function sendEmail(input: {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify({
-          from: process.env.EMAIL_FROM ?? "Nails by XO <onboarding@resend.dev>",
+          from: process.env.EMAIL_FROM ?? "Élite Beauté Paris <onboarding@resend.dev>",
           to: [input.to],
           subject: input.subject,
           html: input.html,

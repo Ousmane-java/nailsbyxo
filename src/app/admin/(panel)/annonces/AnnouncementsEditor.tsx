@@ -51,7 +51,7 @@ export default function AnnouncementsEditor({ initial }: { initial: Announcement
               </div>
             ) : (
               <div style={{ background: a.bg, color: a.fg }} className="mx-auto max-w-sm rounded-[2rem] p-6 text-center">
-                <div className="font-signature text-3xl">Nailsbyxo</div>
+                <div className="font-signature text-3xl">Élite Beauté</div>
                 <p className="mt-2 font-display text-xl">{a.text || "Ton message ici"}</p>
                 {a.linkUrl && <div className="mt-3 text-sm underline underline-offset-4">{a.linkLabel || "En savoir plus"}</div>}
               </div>

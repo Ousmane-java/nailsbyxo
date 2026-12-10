@@ -81,7 +81,7 @@ export function BirthdayFields({ p }: { p: Pick<Profile, "birthdayDay" | "birthd
           {months(lang).map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
         </select>
       </div>
-      {locked && <p className="mt-1 text-xs text-soft">{t("Pour la modifier, écris-moi.", "To change it, message me.")}</p>}
+      {locked && <p className="mt-1 text-xs text-soft">{t("Pour la modifier, écris-nous.", "To change it, message us.")}</p>}
     </div>
   );
 }
@@ -96,7 +96,7 @@ export function ProfileForm({ p }: { p: Profile }) {
       <label className="block"><span className="label">{t("Téléphone", "Phone")}</span><input name="phone" defaultValue={p.phone} className="field" /></label>
       <label className="block"><span className="label">Instagram</span><input name="instagram" defaultValue={p.instagram} className="field" /></label>
       <div className="sm:col-span-2"><BirthdayFields p={p} /></div>
-      <label className="block"><span className="label">{t("Forme préférée", "Favourite shape")}</span><input name="nailShape" defaultValue={p.nailShape} placeholder={t("Amande, carré, stiletto…", "Almond, square, stiletto…")} className="field" /></label>
+      <label className="block"><span className="label">{t("Préférences (ongles, cils…)", "Preferences (nails, lashes…)")}</span><input name="nailShape" defaultValue={p.nailShape} placeholder={t("Ongles amande, cils naturels…", "Almond nails, natural lashes…")} className="field" /></label>
       <label className="block"><span className="label">{t("Allergies", "Allergies")}</span><input name="allergies" defaultValue={p.allergies} className="field" /></label>
       <input type="hidden" name="marketingField" value="1" />
       <label className="flex items-start gap-3 text-sm sm:col-span-2">
@@ -119,9 +119,9 @@ export function WelcomeForm({ p }: { p: Profile }) {
       <input type="hidden" name="next" value="/compte" />
       <input type="hidden" name="firstName" value={p.firstName} />
       <BirthdayFields p={p} />
-      <label className="block"><span className="label">{t("Forme d'ongles préférée", "Favourite nail shape")}</span><input name="nailShape" placeholder={t("Amande, carré, stiletto…", "Almond, square, stiletto…")} className="field" /></label>
+      <label className="block"><span className="label">{t("Préférences (ongles, cils…)", "Preferences (nails, lashes…)")}</span><input name="nailShape" placeholder={t("Ongles amande, cils naturels…", "Almond nails, natural lashes…")} className="field" /></label>
       <label className="block"><span className="label">{t("Allergies", "Allergies")}</span><input name="allergies" className="field" /></label>
-      <label className="block"><span className="label">{t("Instagram (pour te taguer)", "Instagram (so I can tag you)")}</span><input name="instagram" defaultValue={p.instagram} placeholder="@" className="field" /></label>
+      <label className="block"><span className="label">{t("Instagram (pour te taguer)", "Instagram (so we can tag you)")}</span><input name="instagram" defaultValue={p.instagram} placeholder="@" className="field" /></label>
       <label className="block"><span className="label">{t("Téléphone", "Phone")}</span><input name="phone" defaultValue={p.phone} className="field" /></label>
       <Msg s={state} />
       <button disabled={pending} className="btn btn-primary w-full">{pending ? "…" : t("Enregistrer", "Save")}</button>

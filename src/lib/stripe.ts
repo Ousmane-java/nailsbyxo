@@ -97,7 +97,7 @@ export async function createCheckout(token: string, lang: Lang) {
         },
       ],
       metadata: { bookingId: b.id, token },
-      payment_intent_data: { metadata: { bookingId: b.id }, description: `Nails by XO — ${b.service.name} (${when.date} ${when.time})` },
+      payment_intent_data: { metadata: { bookingId: b.id }, description: `Élite Beauté Paris — ${b.service.name} (${when.date} ${when.time})` },
       success_url: `${origin}${lp(lang, `/reservation/${token}/retour`)}?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}${lp(lang, `/reservation/${token}`)}?annule=1`,
       expires_at: (minute + 31) * 60, // minimum imposé par Stripe : 30 min

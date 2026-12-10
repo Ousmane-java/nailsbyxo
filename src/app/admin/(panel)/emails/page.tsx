@@ -38,7 +38,7 @@ const GROUPS: { id: string; label: string; where: Prisma.EmailLogWhereInput }[] 
   { id: "rdv", label: "Rendez-vous", where: { kind: { in: ["RECEIVED", "CONFIRMATION", "REMINDER", "CONFIRM_NUDGE", "THANKS"] } } },
   { id: "annulation", label: "Annulations & remboursements", where: { kind: { in: ["CANCELLED", "NO_SHOW", "REFUND"] } } },
   { id: "fidelite", label: "Fidélité & relances", where: { OR: [{ kind: { in: ["WELCOME", "PROFILE", "LOYALTY", "REFERRAL", "COMEBACK"] } }, { kind: { startsWith: "RELANCE" } }, { kind: { startsWith: "BIRTHDAY" } }] } },
-  { id: "alertes", label: "Alertes pour moi", where: { kind: { startsWith: "ADMIN" } } },
+  { id: "alertes", label: "Alertes pour le salon", where: { kind: { startsWith: "ADMIN" } } },
 ];
 
 const PER_PAGE = 50;

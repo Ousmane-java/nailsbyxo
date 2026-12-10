@@ -9,14 +9,14 @@ import { DEFAULTS } from "./settings";
 // L'admin n'écrit qu'en français : la version anglaise est calculée à l'enregistrement et gardée en base.
 // Sans clé ANTHROPIC_API_KEY (ou en cas d'erreur), rien n'est traduit et le français s'affiche sur /en.
 
-const SYSTEM = `You translate website copy for "Nails by XO", a nail artist's studio in Lyon, France, from French into natural, warm British English.
+const SYSTEM = `You translate website copy for "Élite Beauté Paris", a beauty salon (nails, lashes, waxing) in Paris, France, from French into natural, warm British English.
 Rules:
 - Keep the same tone: friendly, chic, speaking directly to the client ("tu" -> "you").
 - Nail vocabulary: pose -> set, remplissage -> infill, dépose -> removal, capsules -> tips, vernis semi-permanent -> gel polish, strass -> rhinestones, ongles -> nails, prothésiste ongulaire -> nail technician, French -> French manicure.
 - Keep placeholders in curly braces (like {acompte}) exactly as they are.
-- Keep emojis, line breaks, brand names (Nails by XO, Nailsbyxo), Instagram handles, URLs, codes and numbers unchanged.
+- Keep emojis, line breaks, brand names (Élite Beauté Paris, Élite Beauté), Instagram handles, URLs, codes and numbers unchanged.
 - Prices: "5 €" -> "€5", "40,50 €" -> "€40.50". Times stay in 24h ("19h" -> "7pm" is NOT wanted, write "19:00").
-- Place names (La Duchère, Lyon, 69009) stay as they are.
+- Place names (rue Popincourt, Paris, 75011) stay as they are.
 - Translate only; never add, remove or explain content. Return exactly one translation per input, in the same order.`;
 
 const Output = z.object({ translations: z.array(z.string()) });

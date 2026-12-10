@@ -44,11 +44,12 @@ export default async function AccueilAdmin() {
         <h2 className="font-display text-2xl sm:col-span-2">Infos du salon & à propos</h2>
         <input type="hidden" name="brandName" value={site.brandName} />
         <label className="block sm:col-span-2"><span className="label">Accroche (pied de page)</span><input name="tagline" defaultValue={site.tagline} className="field" /></label>
-        <label className="block"><span className="label">Adresse publique (quartier)</span><input name="areaLabel" defaultValue={site.areaLabel} className="field" /></label>
-        <label className="block"><span className="label">Instagram (identifiant)</span><input name="instagram" defaultValue={site.instagram} placeholder="nailsbyxo69" className="field" /></label>
-        <label className="block"><span className="label">Snapchat (identifiant)</span><input name="snapchat" defaultValue={site.snapchat} placeholder="ex. nailsbyxo69" className="field" /></label>
-        <label className="block"><span className="label">Adresse exacte (envoyée après réservation)</span><input name="privateAddress" defaultValue={site.privateAddress} className="field" /></label>
-        <label className="block"><span className="label">Infos d&apos;accès (code, étage…)</span><input name="accessInfo" defaultValue={site.accessInfo} className="field" /></label>
+        <label className="block"><span className="label">Adresse du salon (affichée sur le site)</span><input name="areaLabel" defaultValue={site.areaLabel} className="field" /></label>
+        <label className="block"><span className="label">Instagram (identifiant)</span><input name="instagram" defaultValue={site.instagram} placeholder="elite_beaute11" className="field" /></label>
+        <label className="block"><span className="label">TikTok (identifiant)</span><input name="tiktok" defaultValue={site.tiktok} placeholder="elitebeauteparis11" className="field" /></label>
+        <label className="block"><span className="label">Horaires affichés</span><input name="hoursLabel" defaultValue={site.hoursLabel} placeholder="Lun – Dim · 10h – 19h30" className="field" /></label>
+        <label className="block"><span className="label">Adresse complète (e-mails, calendrier, itinéraire)</span><input name="privateAddress" defaultValue={site.privateAddress} className="field" /></label>
+        <label className="block"><span className="label">Accès (métro, étage…)</span><input name="accessInfo" defaultValue={site.accessInfo} className="field" /></label>
         <label className="block"><span className="label">Lien avis Google</span><input name="googleReviewUrl" defaultValue={site.googleReviewUrl} className="field" /></label>
         <label className="block sm:col-span-2"><span className="label">Titre « à propos »</span><input name="aboutTitle" defaultValue={site.aboutTitle} className="field" /></label>
         <label className="block sm:col-span-2"><span className="label">Texte « à propos »</span><textarea name="aboutText" defaultValue={site.aboutText} className="field min-h-28" /></label>

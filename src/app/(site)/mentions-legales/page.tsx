@@ -66,7 +66,7 @@ export default async function MentionsLegales() {
                   `The photos, videos, texts, logos and nail art designs on this website belong to ${site.brandName}, unless stated otherwise. Any reproduction, even partial, without written permission is prohibited.`,
                 )}
               </p>
-              <p>{t(`Tu veux partager une de mes créations ? Avec plaisir, en identifiant @${site.instagram}.`, `Want to share one of my designs? With pleasure, just tag @${site.instagram}.`)}</p>
+              <p>{t(`Tu veux partager une de nos créations ? Avec plaisir, en identifiant @${site.instagram}.`, `Want to share one of our designs? With pleasure, just tag @${site.instagram}.`)}</p>
             </>
           ),
         },
@@ -86,10 +86,10 @@ export default async function MentionsLegales() {
         },
         {
           id: "contact",
-          title: t("Me contacter", "Contact me"),
+          title: t("Nous contacter", "Contact us"),
           body: (
             <p>
-              {t("Une question sur le site ? Écris-moi à ", "A question about the website? Write to me at ")}
+              {t("Une question sur le site ? Écris-nous à ", "A question about the website? Write to us at ")}
               {mail}
               {t(" ou sur Instagram ", " or on Instagram ")}
               <a href={`https://instagram.com/${site.instagram}`} target="_blank" rel="noreferrer">@{site.instagram}</a>.

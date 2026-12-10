@@ -12,7 +12,7 @@ export default async function ReinitialiserPage({ params }: PageProps<"/compte/r
   return (
     <div className="mx-auto max-w-md px-4 pb-24 pt-32 sm:pt-40">
       <div className="text-center">
-        <div className="eyebrow text-cherry">{t("Mon espace XO", "My XO account")}</div>
+        <div className="eyebrow text-cherry">{t("Mon espace Élite", "My Élite account")}</div>
         <h1 className="mt-3 font-display text-5xl">
           {t("Nouveau", "New")} <span className="font-signature text-bordeaux">{t("mot de passe", "password")}</span>
         </h1>

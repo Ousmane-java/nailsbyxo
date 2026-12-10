@@ -16,26 +16,42 @@ export default async function PrestationsAdmin() {
   // Cartes de l'accueil : en photo seulement si toutes les catégories affichées en ont une
   const shown = categories.filter((c) => c.services.some((x) => x.active));
   const [photos, chosen] = await Promise.all([getCategoryPhotos(shown.map((c) => c.id)), getSetting("categoryPhotos")]);
-  const missing = shown.filter((c) => !photos[c.id]);
+  // Une carte par univers sur l'accueil (catégories sans univers : une carte chacune)
+  const cards = new Map<string, string[]>();
+  shown.forEach((c) => { const k = c.universe || c.name; cards.set(k, [...(cards.get(k) ?? []), c.id]); });
+  const missing = [...cards].filter(([, ids]) => !ids.some((id) => photos[id])).map(([name]) => ({ name }));
+  const universes = [...new Set(categories.map((c) => c.universe).filter(Boolean))];
 
   return (
     <div className="max-w-5xl space-y-8">
-      <PageHead title="Prestations" sub="Prix, durées, options et photos. La durée sert à calculer les créneaux. La version anglaise du site est traduite automatiquement." />
+      <PageHead title="Prestations" sub="Univers, catégories, prix, durées, options et photos. La durée sert à calculer les créneaux." />
+
+      {universes.length > 0 && (
+        <nav className="flex flex-wrap gap-2">
+          {categories.map((c) => (
+            <a key={c.id} href={`#cat-${c.id}`} className="rounded-full border border-line bg-ivory px-3 py-1.5 text-xs hover:border-bordeaux">
+              {c.universe ? <span className="text-soft">{c.universe} · </span> : null}{c.name} <span className="text-soft">({c.services.length})</span>
+            </a>
+          ))}
+        </nav>
+      )}
+      <datalist id="univers">{universes.map((u) => <option key={u} value={u} />)}</datalist>
 
       <div className={`rounded-2xl px-5 py-4 text-sm ${missing.length ? "bg-cream" : "bg-blush text-bordeaux"}`}>
         <strong className="font-medium">Cartes « Prestations » de l&apos;accueil :</strong>{" "}
         {missing.length
-          ? `affichées en texte, car ${missing.length} catégorie${missing.length > 1 ? "s n'ont" : " n'a"} pas encore de photo (${missing.map((c) => c.name).join(", ")}). Elles passeront toutes en photo dès que chaque catégorie en aura une.`
-          : "affichées en photo ✓ (chaque catégorie a une photo)."}
+          ? `une carte par univers, affichées en texte car ${missing.length > 1 ? "ces univers n'ont" : "cet univers n'a"} pas encore de photo : ${missing.map((c) => c.name).join(", ")}. Elles passeront toutes en photo dès que chaque univers en aura une.`
+          : "une carte par univers, affichées en photo ✓."}
         <span className="mt-1 block text-xs text-soft">
-          La photo vient de tes réalisations liées à la catégorie (★ Accueil en priorité), ou de celle que tu choisis ci-dessous.
+          La photo d&apos;un univers = celle de sa première catégorie qui en a une (tes réalisations liées, ★ Accueil en priorité, ou la photo choisie ci-dessous).
         </span>
       </div>
 
       {categories.map((c) => (
-        <section key={c.id} className="card p-6">
+        <section key={c.id} id={`cat-${c.id}`} className="card scroll-mt-24 p-6">
           <form action={saveCategory} className="flex flex-wrap items-end gap-4">
             <input type="hidden" name="id" value={c.id} />
+            <label className="block w-full sm:w-44"><span className="label">Univers</span><input name="universe" list="univers" defaultValue={c.universe} placeholder="ex. Ongles" className="field" /></label>
             <label className="block flex-1"><span className="label">Catégorie</span><input name="name" defaultValue={c.name} className="field font-display !text-xl" /></label>
             <label className="block w-24"><span className="label">Ordre</span><input name="position" type="number" defaultValue={c.position} className="field" /></label>
             <Save />
@@ -59,7 +75,7 @@ export default async function PrestationsAdmin() {
               <details key={s.id} className="rounded-2xl border border-line bg-cream">
                 <summary className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3">
                   <span className={s.active ? "" : "text-soft line-through"}>{s.name}</span>
-                  <span className="text-sm text-soft">{euros(s.priceCents)} · {s.durationMin} min</span>
+                  <span className="text-sm text-soft">{s.priceFrom ? "dès " : ""}{euros(s.priceCents)}{s.compareAtCents ? ` (au lieu de ${euros(s.compareAtCents)})` : ""} · {s.durationMin} min</span>
                 </summary>
                 <div className="border-t border-line p-4">
                   <form action={saveService} className="grid gap-4 sm:grid-cols-2">
@@ -71,6 +87,8 @@ export default async function PrestationsAdmin() {
                     </label>
                     <label className="block sm:col-span-2"><span className="label">Description</span><input name="description" defaultValue={s.description} className="field" /></label>
                     <label className="block"><span className="label">Prix (€)</span><input name="price" defaultValue={s.priceCents / 100} className="field" /></label>
+                    <label className="block"><span className="label">Ancien prix barré (€, promo · vide = aucun)</span><input name="compareAt" defaultValue={s.compareAtCents ? s.compareAtCents / 100 : ""} className="field" /></label>
+                    <div className="flex items-end"><Toggle name="priceFrom" label="Afficher « à partir de »" defaultChecked={s.priceFrom} /></div>
                     <label className="block"><span className="label">Durée (min)</span><input name="duration" type="number" defaultValue={s.durationMin} className="field" /></label>
                     <label className="block"><span className="label">Prochaine visite conseillée (jours, 0 = non)</span><input name="rebookDays" type="number" defaultValue={s.rebookDays} className="field" /></label>
                     <label className="block"><span className="label">Ordre</span><input name="position" type="number" defaultValue={s.position} className="field" /></label>
@@ -125,6 +143,7 @@ export default async function PrestationsAdmin() {
               <input type="hidden" name="position" value={c.services.length} />
               <input name="name" placeholder="Nom" required className="field sm:col-span-2" />
               <input name="price" placeholder="Prix €" required className="field" />
+              <input type="hidden" name="rebookDays" value="21" />
               <input name="duration" type="number" placeholder="Durée min" required className="field" />
               <div><Save>Ajouter</Save></div>
             </form>
@@ -133,6 +152,7 @@ export default async function PrestationsAdmin() {
       ))}
 
       <form action={saveCategory} className="card flex flex-wrap items-end gap-3 p-6">
+        <label className="block w-full sm:w-44"><span className="label">Univers</span><input name="universe" list="univers" placeholder="ex. Cils" className="field" /></label>
         <label className="block flex-1"><span className="label">Nouvelle catégorie</span><input name="name" required className="field" /></label>
         <input type="hidden" name="position" value={categories.length} />
         <Save>Créer</Save>

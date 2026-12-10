@@ -86,7 +86,7 @@ export default function Hero({ hero }: { hero: HeroSettings }) {
           ))}
         </h1>
         <div className="h-sign h-anim font-signature -mt-1 ml-1 text-5xl text-blush opacity-0 sm:-mt-3 sm:text-7xl" style={{ clipPath: "inset(0 100% 0 0)" }}>
-          Nailsbyxo
+          Élite Beauté
         </div>
         {tx.subtitle && <p className="h-sub h-anim mt-6 max-w-md font-display text-xl text-ivory/85 opacity-0 sm:text-2xl">{tx.subtitle}</p>}
         <div className="h-cta h-anim mt-8 flex flex-wrap items-center gap-4 opacity-0">

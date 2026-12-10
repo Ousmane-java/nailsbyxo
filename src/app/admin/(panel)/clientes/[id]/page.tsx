@@ -62,7 +62,7 @@ export default async function ClientDetail({ params }: PageProps<"/admin/cliente
             <select name="birthdayMonth" defaultValue={c.birthdayMonth ?? ""} className="field"><option value="">Mois</option>{MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}</select>
           </div>
         </div>
-        <label className="block"><span className="label">Forme préférée</span><input name="nailShape" defaultValue={c.nailShape} className="field" /></label>
+        <label className="block"><span className="label">Préférences (forme d&apos;ongles, courbure de cils…)</span><input name="nailShape" defaultValue={c.nailShape} className="field" /></label>
         <label className="block"><span className="label">Allergies</span><input name="allergies" defaultValue={c.allergies} className="field" /></label>
         <label className="block sm:col-span-2"><span className="label">Notes privées</span><textarea name="adminNotes" defaultValue={c.adminNotes} className="field min-h-24" /></label>
         <div><Save /></div>

@@ -156,7 +156,7 @@ export default async function BookingDetail({ params, searchParams }: PageProps<
                 </label>
               )}
               <Confirm className="w-full text-left text-sm text-cherry" message={refundable > 0 ? "Annuler ce rendez-vous ? Si la case est cochée, la cliente est remboursée sur sa carte. Elle reçoit un e-mail." : "Annuler ce rendez-vous ? La cliente reçoit un e-mail indiquant que l'acompte lui sera remboursé."}>
-                Annuler le rendez-vous (de ma part)
+                Annuler le rendez-vous (de notre part)
               </Confirm>
             </form>
           </Pop>
@@ -183,14 +183,14 @@ export default async function BookingDetail({ params, searchParams }: PageProps<
           ) : b.status === "AWAITING" ? (
             <form action={act} className="h-full">
               <input type="hidden" name="action" value="confirmBooking" />
-              <Confirm className="block h-full w-full" message="Confirmer ce rendez-vous ? La cliente reçoit l'e-mail de confirmation avec l'adresse exacte et les infos pratiques.">
+              <Confirm className="block h-full w-full" message="Confirmer ce rendez-vous ? La cliente reçoit l'e-mail de confirmation avec l'adresse et les infos pratiques.">
                 <StepFace n={1} title="Confirmer" state="todo" sub={`Réservation reçue le ${fmtDateTime(b.createdAt)}, ${b.paidOnlineCents <= 0 ? "rien à payer" : b.paymentMode === "FULL" ? `totalité payée (${euros(b.paidOnlineCents)})` : `acompte payé (${euros(b.paidOnlineCents)})`}`} hint="Confirmer le RDV" />
               </Confirm>
             </form>
           ) : (
             <form action={act} className="h-full">
               <input type="hidden" name="action" value="resendConfirmation" />
-              <Confirm className="block h-full w-full" message="Renvoyer l'e-mail de confirmation (adresse exacte) à la cliente ?">
+              <Confirm className="block h-full w-full" message="Renvoyer l'e-mail de confirmation à la cliente ?">
                 <StepFace n={1} title="Confirmé" state="done" sub={`Adresse envoyée${confirmMail ? ` le ${fmtDateTime(confirmMail.createdAt)}` : ""}`} hint={b.status === "CONFIRMED" ? "Renvoyer" : undefined} />
               </Confirm>
             </form>

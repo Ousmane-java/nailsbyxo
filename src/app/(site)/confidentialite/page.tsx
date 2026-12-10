@@ -24,8 +24,8 @@ export default async function Confidentialite() {
       intro={
         <p>
           {t(
-            "Je collecte le strict nécessaire pour gérer tes rendez-vous. Je ne vends rien et je ne partage rien à des fins publicitaires.",
-            "I only collect what's needed to manage your appointments. I sell nothing and share nothing for advertising.",
+            "On collecte le strict nécessaire pour gérer tes rendez-vous. On ne vend rien et on ne partage rien à des fins publicitaires.",
+            "We only collect what's needed to manage your appointments. We sell nothing and share nothing for advertising.",
           )}
         </p>
       }
@@ -41,7 +41,7 @@ export default async function Confidentialite() {
         },
         {
           id: "donnees",
-          title: t("Ce que je collecte", "What I collect"),
+          title: t("Ce qu'on collecte", "What we collect"),
           body: (
             <ul>
               <li>
@@ -53,17 +53,17 @@ export default async function Confidentialite() {
               </li>
               <li>
                 <strong>{t("Si tu crées ton espace :", "If you create an account:")}</strong>{" "}
-                {t("ton mot de passe (chiffré, je ne peux pas le lire) et, si tu le donnes, ton jour d'anniversaire.", "your password (encrypted, I can't read it) and, if you give it, your birthday.")}
+                {t("ton mot de passe (chiffré, on ne peut pas le lire) et, si tu le donnes, ton jour d'anniversaire.", "your password (encrypted, we can't read it) and, if you give it, your birthday.")}
               </li>
               <li>
                 <strong>{t("Au fil de tes visites :", "Over your visits:")}</strong>{" "}
                 {t(
-                  "l'historique de tes rendez-vous, tes paiements, tes cadeaux fidélité et mes notes de suivi (par ex. une allergie que tu m'as signalée).",
-                  "your appointment history, payments, loyalty gifts and my follow-up notes (e.g. an allergy you told me about).",
+                  "l'historique de tes rendez-vous, tes paiements, tes cadeaux fidélité et nos notes de suivi (par ex. une allergie que tu nous as signalée).",
+                  "your appointment history, payments, loyalty gifts and our follow-up notes (e.g. an allergy you told us about).",
                 )}
               </li>
               <li>
-                <strong>{t("Paiement :", "Payment:")}</strong> {t("tes coordonnées bancaires sont saisies chez Stripe. Je ne les vois jamais.", "your card details are entered with Stripe. I never see them.")}
+                <strong>{t("Paiement :", "Payment:")}</strong> {t("tes coordonnées bancaires sont saisies chez Stripe. On ne les voit jamais.", "your card details are entered with Stripe. We never see them.")}
               </li>
             </ul>
           ),
@@ -88,7 +88,7 @@ export default async function Confidentialite() {
                 )}
               </li>
               <li>
-                <strong>{t("Mes obligations comptables", "My accounting obligations")}</strong> {t(": la loi m'oblige à garder les traces de paiement.", ": the law requires me to keep payment records.")}
+                <strong>{t("Nos obligations comptables", "Our accounting obligations")}</strong> {t(": la loi nous oblige à garder les traces de paiement.", ": the law requires us to keep payment records.")}
               </li>
             </ul>
           ),
@@ -100,8 +100,8 @@ export default async function Confidentialite() {
             <>
               <p>
                 {t(
-                  "Personne d'autre que moi n'a accès à ta fiche. Pour faire fonctionner le site, j'utilise des prestataires qui ne peuvent utiliser tes données que pour ce service :",
-                  "Nobody but me has access to your file. To run the website, I use providers who may only use your data for that service:",
+                  "Seule l'équipe du salon a accès à ta fiche. Pour faire fonctionner le site, on utilise des prestataires qui ne peuvent utiliser tes données que pour ce service :",
+                  "Only the salon team has access to your file. To run the website, we use providers who may only use your data for that service:",
                 )}
               </p>
               <ul>
@@ -137,11 +137,11 @@ export default async function Confidentialite() {
             <>
               <p>
                 {t(
-                  "Tu peux à tout moment consulter, corriger ou supprimer tes données, t'opposer à leur utilisation, en demander une copie ou retirer ton accord pour les e-mails promo. Tu modifies déjà toi-même tes infos dans ton espace. Pour le reste, écris-moi à ",
-                  "You can access, correct or delete your data at any time, object to its use, ask for a copy or withdraw your consent to promotional e-mails. You can already edit your details yourself in your account. For anything else, write to me at ",
+                  "Tu peux à tout moment consulter, corriger ou supprimer tes données, t'opposer à leur utilisation, en demander une copie ou retirer ton accord pour les e-mails promo. Tu modifies déjà toi-même tes infos dans ton espace. Pour le reste, écris-nous à ",
+                  "You can access, correct or delete your data at any time, object to its use, ask for a copy or withdraw your consent to promotional e-mails. You can already edit your details yourself in your account. For anything else, write to us at ",
                 )}
                 {mail}
-                {t(" : je réponds sous un mois.", ": I reply within one month.")}
+                {t(" : on répond sous un mois.", ": we reply within one month.")}
               </p>
               <p>
                 {t("Si tu penses que tes droits ne sont pas respectés, tu peux saisir la CNIL (", "If you believe your rights aren't respected, you can complain to the CNIL, the French data protection authority (")}

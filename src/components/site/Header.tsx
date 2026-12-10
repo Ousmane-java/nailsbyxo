@@ -79,8 +79,8 @@ export default function Header({ loggedIn, bar }: { loggedIn: boolean; bar?: Rea
       >
         {!open && bar}
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-20 sm:px-8">
-          <Link href={l("/")} className="group relative z-[60] flex items-baseline gap-2" aria-label={t("Accueil Nails by XO", "Nails by XO home")}>
-            <span className={`whitespace-nowrap font-display text-sm tracking-[0.42em] ${open ? "text-ivory" : ""}`}>NAILS BY XO</span>
+          <Link href={l("/")} className="group relative z-[60] flex items-baseline gap-2" aria-label={t("Accueil Élite Beauté Paris", "Élite Beauté Paris home")}>
+            <span className={`whitespace-nowrap font-display text-sm tracking-[0.42em] ${open ? "text-ivory" : ""}`}>ÉLITE BEAUTÉ</span>
           </Link>
           <nav className="hidden items-center gap-8 lg:flex">
             {LINKS.map((x) => (
@@ -119,7 +119,7 @@ export default function Header({ loggedIn, bar }: { loggedIn: boolean; bar?: Rea
           ))}
         </nav>
         <div className="flex items-end justify-between">
-          <div className="font-signature text-5xl text-blush">Nailsbyxo</div>
+          <div className="font-signature text-5xl text-blush">Élite Beauté</div>
           <LangSwitch path={path} className="pb-3 text-sm" />
         </div>
       </div>

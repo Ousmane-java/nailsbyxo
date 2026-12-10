@@ -1,4 +1,4 @@
-// Fabrique les icônes du site à partir du N du logo (police Pinyon Script) : node design/make-icons.mjs
+// Fabrique les icônes du site à partir du É du logo Élite Beauté (police Pinyon Script) : node design/make-icons.mjs
 import sharp from "sharp";
 import { writeFile } from "node:fs/promises";
 
@@ -43,8 +43,8 @@ function ico(pngs) {
   return Buffer.concat([header, dir, ...pngs.map((p) => p.data)]);
 }
 
-const thin = "design/n-logo.png";
-const bold = "design/n-logo-epais.png"; // plus lisible en toute petite taille
+const thin = "design/e-logo.png";
+const bold = "design/e-logo-epais.png"; // plus lisible en toute petite taille
 
 const small = await Promise.all([16, 32, 48].map(async (size) => ({ size, data: await icon(size, { file: bold, scale: 0.86 }) })));
 await writeFile("src/app/favicon.ico", ico(small));

@@ -29,6 +29,6 @@ export default function AutoConfirm({ token, already, children }: { token: strin
       </div>
     );
   }
-  if (!done) return <p className="py-20 text-soft">{t("Je confirme ta venue…", "Confirming your visit…")}</p>;
+  if (!done) return <p className="py-20 text-soft">{t("On confirme ta venue…", "Confirming your visit…")}</p>;
   return <div ref={box}>{children}</div>;
 }

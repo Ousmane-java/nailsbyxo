@@ -49,7 +49,7 @@ export async function createBooking(input: BookingInput): Promise<{ ok: true; to
       firstName: t("Ton prénom est requis", "Your first name is required"),
       email: t("E-mail invalide", "Invalid e-mail"),
       phone: t("Téléphone requis", "Phone number required"),
-      acceptRules: t("Merci d'accepter les règles du salon", "Please accept the studio policies"),
+      acceptRules: t("Merci d'accepter les règles du salon", "Please accept the salon policies"),
     };
     return { ok: false, error: msg[field] ?? t("Formulaire incomplet", "Form incomplete") };
   }
